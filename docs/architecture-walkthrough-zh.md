@@ -116,7 +116,7 @@ Hermes 是 Nous Research 做的个人 AI 代理。同一套大脑可以挂在终
 - **核心里还留着的：** Signal、微信、WhatsApp Cloud、QQ、元宝、BlueBubbles，以及 `webhook` / `api_server` 底座
 - **插件里的（新渠道走这里）：** Telegram、Discord、Slack、飞书、邮件、IRC、企业微信等（`plugins/platforms/`）
 
-`_create_adapter()` **先查插件 registry，再走内置 if/elif**。新人加渠道，写插件，别往 `gateway/platforms/` 塞。
+`_create_adapter()` **先查插件 registry，再走内置 if/elif**。新人加渠道，写插件，别往 `gateway/platforms/` 塞。步骤见 [`add-platform-walkthrough-zh.md`](./add-platform-walkthrough-zh.md) · [网页](./add-platform-walkthrough-zh.html)。
 
 **坑：** 消息有两道闸——adapter 的 `_pending_messages`，以及 runner 对 `/stop` `/approve` 的拦截。审批类命令必须两道都绕过，且不能丢进后台 `_process_message_background()`，否则和会话生命周期打架。
 
@@ -253,6 +253,8 @@ Hermes 是 Nous Research 做的个人 AI 代理。同一套大脑可以挂在终
 
 **新人先读：** `run_agent.py` 里 `AIAgent` 的方法列表（看门面），然后直接进 `agent/conversation_loop.py` 的 `run_conversation`。
 
+更细的走读：[`brain-walkthrough-zh.md`](./brain-walkthrough-zh.md) · [网页](./brain-walkthrough-zh.html)。
+
 ---
 
 ### 4.2 工具
@@ -277,6 +279,8 @@ Hermes 是 Nous Research 做的个人 AI 代理。同一套大脑可以挂在终
 ```
 
 **终端后端（`TERMINAL_ENV`）：** local、docker、singularity、modal、daytona、ssh。共同模型：每次命令新起 `bash -c`，会话用记住的 env / cwd，不是一整个长寿 shell。
+
+更细的走读：[`tools-walkthrough-zh.md`](./tools-walkthrough-zh.md) · [网页](./tools-walkthrough-zh.html)。
 
 **坑：**
 
@@ -455,10 +459,10 @@ Hermes 是 Nous Research 做的个人 AI 代理。同一套大脑可以挂在终
 ## 9. 新人阅读顺序
 
 1. 本文 + 官方 [Architecture](../website/docs/developer-guide/architecture.md)
-2. `agent/conversation_loop.py` 的 `run_conversation`（大脑主路径）
-3. `tools/registry.py` → `model_tools.get_tool_definitions` → `handle_function_call`（工具主路径）
-4. 按你要改的脸选一条：`cli.py` / `gateway/run.py` / `tui_gateway/server.py` / `web/` / `apps/desktop/` / `acp_adapter/`
-5. 加能力但不动核心：写 `skills/<cat>/<name>/SKILL.md` 或 `~/.hermes/plugins/`
+2. [网关走读](./gateway-walkthrough-zh.md)
+3. [大脑循环](./brain-walkthrough-zh.md)
+4. [工具系统](./tools-walkthrough-zh.md)
+5. [怎么加新平台](./add-platform-walkthrough-zh.md)
 6. 跑测试：`scripts/run_tests.sh tests/<相关目录>/ -q`
 
 ---

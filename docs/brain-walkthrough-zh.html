@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hermes 大脑循环走读</title>
+  <style>
+    :root { --bg:#07070d; --bg-2:#101018; --bg-3:#181822; --line:rgba(255,215,0,.2); --gold:#ffd700; --ink:#f4f1e4; --muted:#b8b3a0; --dim:#7d7868; --danger:#e06c75; --radius:16px; }
+    * { box-sizing:border-box; } html { scroll-behavior:smooth; }
+    body { margin:0; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; background:radial-gradient(1000px 500px at 10% -10%,rgba(255,215,0,.1),transparent 50%),var(--bg); color:var(--ink); line-height:1.7; }
+    a { color:var(--gold); text-decoration:none; } a:hover { text-decoration:underline; }
+    .app { display:grid; grid-template-columns:240px 1fr; min-height:100vh; }
+    nav { position:sticky; top:0; height:100vh; overflow:auto; padding:28px 16px; border-right:1px solid var(--line); background:rgba(7,7,13,.92); }
+    nav .brand { font-weight:700; color:var(--gold); } nav .sub { color:var(--dim); font-size:12px; margin:4px 0 16px; }
+    nav a { display:block; color:var(--muted); padding:6px 10px; border-radius:8px; font-size:13px; }
+    nav a:hover, nav a.active { background:rgba(255,215,0,.08); color:var(--gold); text-decoration:none; }
+    main { padding:40px 48px 80px; max-width:1100px; }
+    h1 { font-size:36px; margin:0 0 10px; } h2 { font-size:24px; margin:48px 0 12px; } h3 { font-size:18px; }
+    .lead { font-size:18px; color:var(--muted); }
+    .chip { border:1px solid var(--line); background:var(--bg-2); color:var(--muted); border-radius:999px; padding:4px 10px; font-size:12px; margin-right:6px; }
+    .card,.mod { background:var(--bg-2); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin:12px 0; }
+    .mod { background:var(--bg-3); }
+    .grid { display:grid; gap:12px; } .cols-2 { grid-template-columns:1fr 1fr; } .cols-3 { grid-template-columns:1fr 1fr 1fr; }
+    table { width:100%; border-collapse:collapse; font-size:14px; } th,td { border-bottom:1px solid var(--line); text-align:left; padding:8px 10px; vertical-align:top; } th { color:var(--gold); }
+    code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.92em; }
+    .note,.warn { padding:10px 14px; border-radius:0 10px 10px 0; color:var(--muted); margin:14px 0; }
+    .note { border-left:3px solid var(--gold); background:rgba(255,215,0,.06); }
+    .warn { border-left:3px solid var(--danger); background:rgba(224,108,117,.08); }
+    .svg-wrap { overflow-x:auto; background:#0c0c14; border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin:16px 0 6px; }
+    .svg-wrap svg { display:block; width:100%; height:auto; } .svg-cap { color:var(--dim); font-size:13px; margin:0 0 22px; }
+    footer { color:var(--dim); font-size:13px; margin-top:48px; }
+    @media (max-width:960px) { .app{grid-template-columns:1fr;} nav{position:relative;height:auto;} main{padding:22px 16px;} .cols-2,.cols-3{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<div class="app">
+<nav>
+  <div class="brand">大脑循环</div>
+  <div class="sub">按顺序第 1 块</div>
+  <a href="#overview">总览</a>
+  <a href="#loop">一轮怎么转</a>
+  <a href="#prompt">系统提示</a>
+  <a href="#tools">工具怎么跑</a>
+  <a href="#compress">压缩</a>
+  <a href="#rules">红线</a>
+</nav>
+<main>
+  <h1 id="overview">大脑是转发门面，循环在别处</h1>
+  <p class="lead">类名还叫 <code>AIAgent</code>。真正转的是准备 → 循环 → 收尾。官方英文还写「全在 run_agent.py」——落后了。</p>
+  <p><span class="chip">文字版 brain-walkthrough-zh.md</span><span class="chip">上一篇 网关</span><span class="chip">下一篇 工具</span></p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 240" role="img">
+      <text x="20" y="28" fill="#ffd700" font-size="16" font-weight="700">门面和真正干活的地方</text>
+      <rect x="20" y="50" width="220" height="70" rx="12" fill="#3b2d12" stroke="#ffd700"/><text x="70" y="92" fill="#fff" font-size="14">run_agent.py 门面</text>
+      <rect x="280" y="50" width="220" height="70" rx="12" fill="#6b4e12" stroke="#ffd700"/><text x="310" y="92" fill="#fff" font-size="14">conversation_loop</text>
+      <rect x="540" y="50" width="210" height="70" rx="12" fill="#6b4e12" stroke="#ffd700"/><text x="575" y="92" fill="#fff" font-size="14">turn_context 准备</text>
+      <rect x="790" y="50" width="190" height="70" rx="12" fill="#6b4e12" stroke="#ffd700"/><text x="830" y="92" fill="#fff" font-size="14">finalize 收尾</text>
+      <path d="M240 85 H280 M500 85 H540 M750 85 H790" stroke="#ffd700" stroke-width="2"/>
+      <text x="20" y="160" fill="#b8b3a0" font-size="13">系统提示在 system_prompt.py · 压缩在 conversation_compression.py · 工具执行在 tool_executor.py</text>
+      <text x="20" y="190" fill="#b8b3a0" font-size="13">网关可缓存同一个 AIAgent，但每条消息会重绑进度 / 流式 / 提问回调。</text>
+      <text x="20" y="220" fill="#e06c75" font-size="13">文档里的 grace call 是死代码。预算打满后的「再给一次」在循环之后的总结请求。</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 1 · 先看谁在转发，再看谁在转。别从五千行的 run_agent.py 正中间跳进去。</p>
+
+  <h2 id="loop">一轮怎么转</h2>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 320" role="img">
+      <rect x="20" y="30" width="180" height="64" rx="12" fill="#6b4e12" stroke="#ffd700"/><text x="68" y="68" fill="#fff" font-size="14">1 准备</text>
+      <rect x="230" y="30" width="180" height="64" rx="12" fill="#6b4e12" stroke="#ffd700"/><text x="278" y="68" fill="#fff" font-size="14">2 问模型</text>
+      <rect x="440" y="30" width="180" height="64" rx="12" fill="#5a3216" stroke="#f0b27a"/><text x="478" y="68" fill="#fff" font-size="14">3 有工具就执行</text>
+      <rect x="650" y="30" width="150" height="64" rx="12" fill="#6b4e12" stroke="#ffd700"/><text x="688" y="68" fill="#fff" font-size="14">4 收工</text>
+      <rect x="830" y="30" width="150" height="64" rx="12" fill="#6b4e12" stroke="#ffd700"/><text x="868" y="68" fill="#fff" font-size="14">5 收尾</text>
+      <path d="M200 62 H230 M410 62 H440 M620 62 H650 M800 62 H830" stroke="#ffd700" stroke-width="2"/>
+      <path d="M530 94 V140 H320 V94" fill="none" stroke="#f0b27a" stroke-width="1.8" stroke-dasharray="5 4"/>
+      <text x="360" y="132" fill="#f0b27a" font-size="12">继续问</text>
+      <text x="20" y="190" fill="#fff" font-size="14">准备：回到主模型 → 追加用户那句 → 还原系统提示 → 先提示后建库 → 存盘 → 预压缩 → 预取贴在用户副本上</text>
+      <text x="20" y="222" fill="#fff" font-size="14">循环：中断？扣预算 → 插话贴到最后一条工具结果 → 修角色 → 用缓存的系统提示发请求</text>
+      <text x="20" y="254" fill="#fff" font-size="14">有工具：先落盘再执行。没有：当最终回复。打满预算后再打一次去掉工具的总结。</text>
+      <text x="20" y="286" fill="#b8b3a0" font-size="13">on_session_end 名字骗人：每条用户消息结束都会打。真正拆记忆是退出 /reset / 过期。</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 2 · 先有系统提示，再确保数据库会话存在。反了会写出空提示，缓存全废。</p>
+
+  <h2 id="prompt">系统提示三层</h2>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 200" role="img">
+      <rect x="20" y="30" width="310" height="140" rx="14" fill="#6b4e12" stroke="#ffd700"/>
+      <text x="130" y="70" fill="#ffe9a0" font-size="16" font-weight="700">stable</text>
+      <text x="48" y="104" fill="#fff" font-size="13">身份、行为、技能目录</text>
+      <text x="48" y="130" fill="#f3e2a8" font-size="12">会话内应一字不改</text>
+      <rect x="350" y="30" width="310" height="140" rx="14" fill="#3b2d12" stroke="#ffd700"/>
+      <text x="450" y="70" fill="#ffe9a0" font-size="16" font-weight="700">context</text>
+      <text x="378" y="104" fill="#fff" font-size="13">项目说明，只取一种</text>
+      <text x="378" y="130" fill="#f3e2a8" font-size="12">换会话才变</text>
+      <rect x="680" y="30" width="300" height="140" rx="14" fill="#3b2d12" stroke="#ffd700"/>
+      <text x="770" y="70" fill="#ffe9a0" font-size="16" font-weight="700">volatile</text>
+      <text x="708" y="104" fill="#fff" font-size="13">记忆快照、只有日期</text>
+      <text x="708" y="130" fill="#f3e2a8" font-size="12">仍在缓存字符串里</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 3 · 本轮才有的东西（预取、插件、插话）只进这次请求的副本。唯一合法的中途重建是压缩。</p>
+
+  <h2 id="tools">工具怎么跑</h2>
+  <div class="grid cols-2">
+    <div class="mod"><h3>先落盘再执行</h3><p>校验名字、参数、截断、去重。半截参数不执行。</p></div>
+    <div class="mod"><h3>默认偏保守</h3><p>提问、终端、委派、写同一文件 → 串行。只读或路径不重叠才并行。</p></div>
+    <div class="mod"><h3>大脑专属</h3><p>待办、记忆、会话搜索、委派、提问：要用这个 agent 身上的仓库。</p></div>
+    <div class="mod"><h3>插话</h3><p>贴在最后一条工具结果上。硬中断会丢掉还没消化的插话。</p></div>
+  </div>
+
+  <h2 id="compress">压缩</h2>
+  <p>网关卫生约 85%（防隔夜直接 400）；循环内约 50%。默认换对话 id，窗口键不变。还有不换 id 的 in_place，文档几乎没写。</p>
+  <p class="note">摘要角色必须选对。头尾撞车时能翻就翻，两边都撞就并进尾的第一条，不另插一条。</p>
+
+  <h2 id="rules">红线</h2>
+  <div class="warn">
+    会话内不重建系统提示；角色必须交替；临时东西不进系统提示；压缩会换 session_id；already_sent 只认最终正文；文档里的 grace call / 「多个就并行」已过时。
+  </div>
+  <p>阅读：门面 → init_agent → build_turn_context → 拼提示 → while → 工具执行 → 压缩角色 → finalize。</p>
+  <footer>
+    <a href="./gateway-walkthrough-zh.html">← 网关</a>
+    · <a href="./tools-walkthrough-zh.html">工具 →</a>
+    · <a href="./brain-walkthrough-zh.md">文字版</a>
+  </footer>
+</main>
+</div>
+<script>
+const links=[...document.querySelectorAll("nav a")];
+const secs=links.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const io=new IntersectionObserver(es=>{const v=es.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0]; if(!v)return; links.forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+v.target.id));},{rootMargin:"-20% 0px -70% 0px",threshold:[0,.25,.6]});
+secs.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>

@@ -407,7 +407,7 @@
           <text x="50" y="388" fill="#fff" font-size="13">agent/memory_manager.py · 外置记忆唯一入口，同时只能开一个</text>
         </svg>
       </div>
-      <p class="svg-cap">图 4 · 系统提示在一次会话里尽量一字不改。插件上下文注入 user 消息，不碰 system。压缩是唯一常规例外。</p>
+      <p class="svg-cap">图 4 · 系统提示在一次会话里尽量一字不改。更细的走读见 <a href="./brain-walkthrough-zh.html">大脑专页</a>。</p>
 
       <div class="grid cols-3">
         <div class="mod"><h4>红线 1</h4><p>中途不换系统提示、不换工具清单。斜杠改技能默认下一会话生效。</p></div>
@@ -441,7 +441,7 @@
           <text x="30" y="292" fill="#7d7868" font-size="12">关键文件：tools/registry.py · model_tools.py · toolsets.py · tools/environments/</text>
         </svg>
       </div>
-      <p class="svg-cap">图 5 · 新核心工具门槛很高。能用终端 + 读文件，或写成技能 / 插件 / MCP，就不要加核心工具。</p>
+      <p class="svg-cap">图 5 · 新核心工具门槛很高。更细的走读见 <a href="./tools-walkthrough-zh.html">工具专页</a>。加渠道见 <a href="./add-platform-walkthrough-zh.html">加平台专页</a>。</p>
 
       <h2 id="plugins">9. 插件</h2>
       <p><span class="tag ext">扩展</span> 从仓库、用户目录、项目目录、pip 四处发现扩展。挂钩子、工具、平台、后端，<strong>不准改核心文件</strong>。</p>
