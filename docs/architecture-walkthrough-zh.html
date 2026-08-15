@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hermes Agent 模块走读</title>
+  <style>
+    :root {
+      --bg: #07070d;
+      --bg-2: #101018;
+      --bg-3: #181822;
+      --line: rgba(255, 215, 0, 0.18);
+      --gold: #ffd700;
+      --gold-2: #e6c200;
+      --ink: #f4f1e4;
+      --muted: #b8b3a0;
+      --dim: #7d7868;
+      --face: #3d7ea6;
+      --brain: #c9a227;
+      --tool: #d9783a;
+      --ext: #6aa84f;
+      --base: #8e7cc3;
+      --danger: #e06c75;
+      --ok: #7dcea0;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(255, 215, 0, 0.08), transparent 50%),
+        radial-gradient(900px 500px at 110% 10%, rgba(61, 126, 166, 0.12), transparent 45%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    a { color: var(--gold); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .app {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+    nav {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 28px 18px 40px;
+      border-right: 1px solid var(--line);
+      background: rgba(7, 7, 13, 0.92);
+      backdrop-filter: blur(10px);
+    }
+    nav .brand {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    nav .sub {
+      color: var(--dim);
+      font-size: 12px;
+      margin-bottom: 22px;
+    }
+    nav a {
+      display: block;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    nav a:hover, nav a.active {
+      background: rgba(255, 215, 0, 0.08);
+      color: var(--gold);
+      text-decoration: none;
+    }
+    nav .group { color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin: 16px 10px 6px; }
+    main { padding: 40px 48px 80px; max-width: 1100px; }
+    h1 { font-size: 40px; line-height: 1.2; margin: 0 0 12px; }
+    h2 { font-size: 28px; margin: 56px 0 16px; padding-top: 8px; }
+    h3 { font-size: 20px; margin: 36px 0 12px; }
+    p.lead { font-size: 18px; color: var(--muted); max-width: 46em; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 28px; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--bg-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+    .card {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin: 18px 0;
+      box-shadow: var(--shadow);
+    }
+    .grid { display: grid; gap: 14px; }
+    .grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .mod {
+      background: var(--bg-3);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .mod h4 { margin: 0 0 8px; }
+    .mod p { margin: 0; color: var(--muted); font-size: 14px; }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-bottom: 8px;
+      color: #111;
+      font-weight: 700;
+    }
+    .tag.face { background: #7ec8e3; }
+    .tag.brain { background: var(--gold); }
+    .tag.tool { background: #f0b27a; }
+    .tag.ext { background: #b6d7a8; }
+    .tag.base { background: #d5a6e0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px 10px; vertical-align: top; }
+    th { color: var(--gold); font-weight: 600; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+    .note {
+      border-left: 3px solid var(--gold);
+      padding: 10px 14px;
+      background: rgba(255, 215, 0, 0.06);
+      color: var(--muted);
+      border-radius: 0 10px 10px 0;
+    }
+    .warn {
+      border-left: 3px solid var(--danger);
+      padding: 10px 14px;
+      background: rgba(224, 108, 117, 0.08);
+      color: var(--muted);
+      border-radius: 0 10px 10px 0;
+    }
+    .svg-wrap {
+      overflow-x: auto;
+      background: #0c0c14;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin: 18px 0 8px;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; }
+    .svg-cap { color: var(--dim); font-size: 13px; margin: 0 0 28px; }
+    .svg-node { cursor: pointer; }
+    .svg-node:hover rect, .svg-node:hover path.hit { filter: brightness(1.15); }
+    footer { color: var(--dim); font-size: 13px; margin-top: 64px; }
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+      nav { position: relative; height: auto; }
+      main { padding: 24px 18px 60px; }
+      .grid.cols-2, .grid.cols-3 { grid-template-columns: 1fr; }
+      h1 { font-size: 30px; }
+    }
+    @media print {
+      nav { display: none; }
+      .app { grid-template-columns: 1fr; }
+      body { background: #fff; color: #111; }
+      .card, .svg-wrap, .mod { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav>
+      <div class="brand">Hermes Agent</div>
+      <div class="sub">模块走读 · 四层十二块</div>
+      <a href="#overview">总览</a>
+      <div class="group">第一层 · 入口</div>
+      <a href="#faces">六张脸怎么连</a>
+      <a href="#cli">1 经典终端</a>
+      <a href="#gateway">2 消息网关</a>
+      <a href="#tui">3 TUI</a>
+      <a href="#dashboard">4 网页后台</a>
+      <a href="#desktop">5 桌面 App</a>
+      <a href="#acp">6 编辑器 ACP</a>
+      <div class="group">第二层 · 干活</div>
+      <a href="#brain">7 大脑</a>
+      <a href="#tools">8 工具</a>
+      <div class="group">第三层 · 扩展</div>
+      <a href="#plugins">9 插件</a>
+      <a href="#skills">10 技能 + 策展</a>
+      <a href="#collab">11 记忆 / 定时 / 看板</a>
+      <div class="group">第四层 · 底座</div>
+      <a href="#config">12 配置 / 档案 / 会话 / 测试</a>
+      <a href="#deps">依赖关系</a>
+      <a href="#start">新人怎么读</a>
+    </nav>
+
+    <main>
+      <h1 id="overview">Hermes Agent 模块走读</h1>
+      <p class="lead">同一套大脑，挂在终端、聊天软件、桌面、网页和编辑器上。中间很瘦，能力长在边上。下面按四层、十二块一块一块看。</p>
+      <div class="meta">
+        <span class="chip">对照代码 main · 0.18.0</span>
+        <span class="chip">配套文档 architecture-walkthrough-zh.md</span>
+        <span class="chip">图均为内联 SVG</span>
+      </div>
+
+      <div class="card">
+        <p><strong>两条红线：</strong>对话中途不要改系统提示和工具清单（缓存会失效，后面每一轮都变贵）；核心工具能不加就不加，新能力优先走技能、插件、MCP。</p>
+      </div>
+
+      <div class="svg-wrap" aria-label="四层架构图">
+        <svg viewBox="0 0 1000 560" role="img">
+          <title>Hermes 四层架构</title>
+          <defs>
+            <linearGradient id="gFace" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#1d4e6b"/><stop offset="1" stop-color="#2a6f8f"/>
+            </linearGradient>
+            <linearGradient id="gWork" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#6b4e12"/><stop offset="1" stop-color="#a07a1c"/>
+            </linearGradient>
+            <linearGradient id="gExt" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2d4a24"/><stop offset="1" stop-color="#3f6b34"/>
+            </linearGradient>
+            <linearGradient id="gBase" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3b2d5c"/><stop offset="1" stop-color="#5a4580"/>
+            </linearGradient>
+          </defs>
+          <text x="20" y="28" fill="#ffd700" font-size="18" font-weight="700">整仓四层</text>
+          <text x="20" y="50" fill="#7d7868" font-size="12">点方块可跳到对应章节</text>
+
+          <a class="svg-node" href="#faces">
+            <rect x="20" y="70" width="960" height="110" rx="16" fill="url(#gFace)" stroke="#7ec8e3"/>
+            <text x="40" y="98" fill="#d6f0fa" font-size="14" font-weight="700">第一层 · 你从哪进来</text>
+            <text x="40" y="132" fill="#fff" font-size="16">经典终端 · TUI · 消息网关 · 网页后台 · 桌面 App · 编辑器</text>
+            <text x="40" y="158" fill="#c5e4f2" font-size="12">六张脸只负责把你的话翻译成同一句：run_conversation()</text>
+          </a>
+          <path d="M500 180 v22" stroke="#ffd700" stroke-width="2"/>
+          <polygon points="500,210 494,198 506,198" fill="#ffd700"/>
+
+          <a class="svg-node" href="#brain">
+            <rect x="20" y="214" width="470" height="110" rx="16" fill="url(#gWork)" stroke="#ffd700"/>
+            <text x="40" y="242" fill="#ffe9a0" font-size="14" font-weight="700">第二层 · 大脑</text>
+            <text x="40" y="276" fill="#fff" font-size="16">拼提示 · 问模型 · 派工具 · 压缩 · 写记忆</text>
+            <text x="40" y="302" fill="#f3e2a8" font-size="12">conversation_loop.py 是主路径</text>
+          </a>
+          <a class="svg-node" href="#tools">
+            <rect x="510" y="214" width="470" height="110" rx="16" fill="#5a3216" stroke="#f0b27a"/>
+            <text x="530" y="242" fill="#ffd2a8" font-size="14" font-weight="700">第二层 · 工具</text>
+            <text x="530" y="276" fill="#fff" font-size="16">注册 · 编组 · 暴露 · 执行</text>
+            <text x="530" y="302" fill="#f5d0b0" font-size="12">注册了还要放进工具集，模型才看得到</text>
+          </a>
+          <path d="M500 324 v22" stroke="#ffd700" stroke-width="2"/>
+          <polygon points="500,354 494,342 506,342" fill="#ffd700"/>
+
+          <a class="svg-node" href="#plugins">
+            <rect x="20" y="358" width="960" height="88" rx="16" fill="url(#gExt)" stroke="#b6d7a8"/>
+            <text x="40" y="386" fill="#d9f2cf" font-size="14" font-weight="700">第三层 · 往外长能力</text>
+            <text x="40" y="418" fill="#fff" font-size="16">插件 · 技能 · 记忆后端 · 定时任务 · 看板</text>
+          </a>
+          <path d="M500 446 v18" stroke="#ffd700" stroke-width="2"/>
+          <polygon points="500,472 494,460 506,460" fill="#ffd700"/>
+
+          <a class="svg-node" href="#config">
+            <rect x="20" y="476" width="960" height="68" rx="16" fill="url(#gBase)" stroke="#d5a6e0"/>
+            <text x="40" y="504" fill="#eed8f7" font-size="14" font-weight="700">第四层 · 底座</text>
+            <text x="40" y="528" fill="#fff" font-size="15">配置 / 档案 · 会话存储 · 测试脚本</text>
+          </a>
+        </svg>
+      </div>
+      <p class="svg-cap">图 1 · 四层切法。入口很多，干活的只有大脑和工具；扩展往边上长，底座只管路径、配置、会话和测试。</p>
+
+      <div class="grid cols-3">
+        <div class="mod"><span class="tag face">入口</span><h4>六张脸</h4><p>终端、网关、TUI、网页、桌面、编辑器。界面各写各的，循环只有一份。</p></div>
+        <div class="mod"><span class="tag brain">干活</span><h4>大脑 + 工具</h4><p>大脑决定这一轮说什么；工具决定菜单上有什么、命令跑在哪。</p></div>
+        <div class="mod"><span class="tag ext">扩展</span><h4>插件 / 技能 / 协作</h4><p>能不加核心工具就不加。记忆、定时、看板是三套不同寿命的手脚。</p></div>
+      </div>
+
+      <h2 id="faces">六张脸怎么连到大脑</h2>
+      <p>不管从哪进，最后都进 <code>AIAgent.run_conversation()</code>。真正的循环在 <code>agent/conversation_loop.py</code>，<code>run_agent.py</code> 多半是门面。</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 420" role="img">
+          <title>六张脸汇入同一个大脑</title>
+          <text x="20" y="28" fill="#ffd700" font-size="18" font-weight="700">请求汇合</text>
+          <g font-size="13" fill="#fff">
+            <a class="svg-node" href="#cli"><rect x="20" y="56" width="140" height="44" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/><text x="48" y="83">经典终端</text></a>
+            <a class="svg-node" href="#tui"><rect x="180" y="56" width="140" height="44" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/><text x="232" y="83">TUI</text></a>
+            <a class="svg-node" href="#gateway"><rect x="340" y="56" width="140" height="44" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/><text x="370" y="83">消息网关</text></a>
+            <a class="svg-node" href="#dashboard"><rect x="500" y="56" width="140" height="44" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/><text x="530" y="83">网页后台</text></a>
+            <a class="svg-node" href="#desktop"><rect x="660" y="56" width="140" height="44" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/><text x="692" y="83">桌面 App</text></a>
+            <a class="svg-node" href="#acp"><rect x="820" y="56" width="160" height="44" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/><text x="852" y="83">编辑器 ACP</text></a>
+          </g>
+          <path d="M90 100 V160 H500 V190" fill="none" stroke="#7ec8e3" stroke-width="1.6"/>
+          <path d="M250 100 V150 H500 V190" fill="none" stroke="#7ec8e3" stroke-width="1.6"/>
+          <path d="M410 100 V145 H500 V190" fill="none" stroke="#7ec8e3" stroke-width="1.6"/>
+          <path d="M570 100 V145 H500 V190" fill="none" stroke="#7ec8e3" stroke-width="1.6"/>
+          <path d="M730 100 V150 H500 V190" fill="none" stroke="#7ec8e3" stroke-width="1.6"/>
+          <path d="M900 100 V160 H500 V190" fill="none" stroke="#7ec8e3" stroke-width="1.6"/>
+          <a class="svg-node" href="#brain">
+            <rect x="310" y="190" width="380" height="70" rx="14" fill="#6b4e12" stroke="#ffd700"/>
+            <text x="360" y="220" fill="#ffe9a0" font-size="15" font-weight="700">AIAgent.run_conversation()</text>
+            <text x="368" y="244" fill="#f3e2a8" font-size="12">实现在 agent/conversation_loop.py</text>
+          </a>
+          <path d="M420 260 V300" stroke="#ffd700" stroke-width="2"/>
+          <path d="M580 260 V300" stroke="#f0b27a" stroke-width="2"/>
+          <a class="svg-node" href="#brain">
+            <rect x="250" y="300" width="250" height="56" rx="12" fill="#3b2d12" stroke="#ffd700"/>
+            <text x="318" y="334" fill="#fff" font-size="14">拼提示 / 压缩 / 记忆</text>
+          </a>
+          <a class="svg-node" href="#tools">
+            <rect x="520" y="300" width="250" height="56" rx="12" fill="#5a3216" stroke="#f0b27a"/>
+            <text x="575" y="334" fill="#fff" font-size="14">工具 schema + 执行</text>
+          </a>
+          <text x="250" y="390" fill="#7d7868" font-size="13">共享：SessionDB · get_hermes_home() · COMMAND_REGISTRY（登记共用，执行各写各的）</text>
+        </svg>
+      </div>
+      <p class="svg-cap">图 2 · 产品面可以很多，聊天循环只有一个。别把另一张脸的协议或界面抄过来。</p>
+
+      <div class="warn">
+        <strong>别混这几对：</strong>
+        经典终端 ↔ TUI；网页聊天 ↔ 桌面聊天；<code>gateway/</code> ↔ <code>tui_gateway/</code>；ACP 协议 ↔ TUI JSON-RPC；<code>web/</code> ↔ <code>apps/desktop/</code> 页面组件。
+      </div>
+
+      <h2 id="cli">1. 经典终端</h2>
+      <p><span class="tag face">入口</span> 你在终端里打 <code>hermes</code> 看到的老界面，以及 <code>hermes setup / tools / cron</code> 这些命令。</p>
+      <div class="card">
+        <table>
+          <tr><th>文件</th><th>角色</th></tr>
+          <tr><td><code>hermes_cli/main.py</code></td><td>总入口，决定走 CLI 还是 TUI</td></tr>
+          <tr><td><code>cli.py</code></td><td>HermesCLI：prompt_toolkit 输入 + Rich 输出</td></tr>
+          <tr><td><code>hermes_cli/commands.py</code></td><td>斜杠命令总表 COMMAND_REGISTRY</td></tr>
+          <tr><td><code>hermes_cli/config.py</code></td><td>DEFAULT_CONFIG / load_config()</td></tr>
+        </table>
+      </div>
+      <p>普通句子直接送给大脑；<code>/new</code>、<code>/model</code> 先查总表再分发。新斜杠命令要先登记总表，再写处理逻辑，只改一边另一面会丢。</p>
+      <p class="note">坑：配置有三条加载链。只加在 CLI 里，网关可能看不见。</p>
+
+      <h2 id="gateway">2. 消息网关</h2>
+      <p><span class="tag face">入口</span> 把 Telegram、Discord、飞书等接到同一个大脑上，长期挂着跑。</p>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 260" role="img">
+          <title>网关消息路径</title>
+          <text x="20" y="28" fill="#ffd700" font-size="16" font-weight="700">一条聊天消息怎么走</text>
+          <g font-size="13" fill="#fff">
+            <rect x="20" y="60" width="150" height="54" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/><text x="48" y="92">聊天软件</text>
+            <rect x="210" y="60" width="170" height="54" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/><text x="238" y="92">平台适配器</text>
+            <rect x="420" y="60" width="200" height="54" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/><text x="448" y="92">鉴权 / 会话 / 斜杠</text>
+            <rect x="660" y="60" width="150" height="54" rx="10" fill="#6b4e12" stroke="#ffd700"/><text x="690" y="92">大脑循环</text>
+            <rect x="850" y="60" width="130" height="54" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/><text x="878" y="92">发回去</text>
+          </g>
+          <path d="M170 87 H210 M380 87 H420 M620 87 H660 M810 87 H850" stroke="#ffd700" stroke-width="2"/>
+          <text x="20" y="160" fill="#b8b3a0" font-size="13">核心还留着：Signal、微信、WhatsApp、QQ、元宝、webhook / api_server</text>
+          <text x="20" y="186" fill="#b8b3a0" font-size="13">插件里（新渠道走这里）：Telegram、Discord、Slack、飞书、邮件、IRC、企业微信…</text>
+          <text x="20" y="226" fill="#e06c75" font-size="13">两道闸都要绕过：adapter 排队 + runner 拦截 /stop /approve。审批命令不能丢进后台队列。</text>
+        </svg>
+      </div>
+      <p class="svg-cap">图 3 · 新平台写 <code>plugins/platforms/</code>，别往 <code>gateway/platforms/</code> 塞。创建适配器时先查插件表，再走内置兜底。</p>
+
+      <h2 id="tui">3. TUI</h2>
+      <p><span class="tag face">入口</span> 更好看的终端界面。屏幕是 TypeScript 画的，会话和大脑还是 Python。两个进程用 JSON-RPC 说话。</p>
+      <p>关键文件：<code>ui-tui/src/app.tsx</code>、<code>tui_gateway/server.py</code>、<code>tui_gateway/slash_worker.py</code>。</p>
+      <p class="note">网页后台的聊天页就是把这个 TUI 嵌进浏览器。不要在 Dashboard 的 React 里重做主对话。斜杠命令还会再开第三个进程（复用经典 CLI）。</p>
+
+      <h2 id="dashboard">4. 网页后台</h2>
+      <p><span class="tag face">入口</span> 浏览器里管配置、定时任务、技能、日志。聊天页嵌的是真 TUI（xterm + PTY），不是重写的聊天。</p>
+      <p><code>hermes serve</code> 和它是同一套后端，只是不打开浏览器，给桌面 App 用。PTY 只认 POSIX，原生 Windows 的 <code>/chat</code> 不可用。</p>
+
+      <h2 id="desktop">5. 桌面 App</h2>
+      <p><span class="tag face">入口</span> Electron 独立聊天窗口，自己画输入框和对话，<strong>不嵌 TUI</strong>。和网页可以共用 <code>apps/shared</code> 传输，不能共用页面。</p>
+      <p class="note">斜杠面板会藏终端专用 / 消息专用命令，但用户自己装的技能命令必须露出来。收太紧会看起来像功能丢了。</p>
+
+      <h2 id="acp">6. 编辑器 ACP</h2>
+      <p><span class="tag face">入口</span> 给 VS Code / Zed / JetBrains 当编辑器里的 Agent。也是 JSON-RPC，但和 TUI 那套不是一回事。标准输出只能给协议用，<code>print</code> 调试会把编辑器搞崩。</p>
+
+      <h2 id="brain">7. 大脑</h2>
+      <p><span class="tag brain">干活</span> 把你一句话跑成一整轮：拼提示、问模型、派工具、压缩上下文、写记忆。不自己实现读文件、跑命令、开浏览器。</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 430" role="img">
+          <title>一轮对话循环</title>
+          <text x="20" y="28" fill="#ffd700" font-size="16" font-weight="700">一轮对话在干什么</text>
+          <rect x="30" y="56" width="180" height="70" rx="12" fill="#3b2d12" stroke="#ffd700"/>
+          <text x="72" y="86" fill="#fff" font-size="14">1 准备这一轮</text>
+          <text x="52" y="108" fill="#f3e2a8" font-size="11">消毒 / 拼 prompt / 预压缩</text>
+          <rect x="270" y="56" width="180" height="70" rx="12" fill="#3b2d12" stroke="#ffd700"/>
+          <text x="322" y="86" fill="#fff" font-size="14">2 问模型</text>
+          <text x="296" y="108" fill="#f3e2a8" font-size="11">带上冻住的工具清单</text>
+          <rect x="510" y="56" width="180" height="70" rx="12" fill="#5a3216" stroke="#f0b27a"/>
+          <text x="548" y="86" fill="#fff" font-size="14">3 有工具就执行</text>
+          <text x="532" y="108" fill="#f5d0b0" font-size="11">结果塞回 tool 消息</text>
+          <rect x="750" y="56" width="220" height="70" rx="12" fill="#3b2d12" stroke="#ffd700"/>
+          <text x="792" y="86" fill="#fff" font-size="14">4 没有就收工</text>
+          <text x="778" y="108" fill="#f3e2a8" font-size="11">存会话 · 同步记忆</text>
+          <path d="M210 91 H270 M450 91 H510 M690 91 H750" stroke="#ffd700" stroke-width="2"/>
+          <path d="M600 126 V190 H360 V126" fill="none" stroke="#f0b27a" stroke-width="1.8" stroke-dasharray="5 4"/>
+          <text x="430" y="178" fill="#f0b27a" font-size="12">继续问模型</text>
+
+          <rect x="30" y="230" width="940" height="170" rx="16" fill="#101018" stroke="rgba(255,215,0,0.18)"/>
+          <text x="50" y="260" fill="#ffe9a0" font-size="14" font-weight="700">关键文件（点名即可找路）</text>
+          <text x="50" y="292" fill="#fff" font-size="13">run_agent.py · 对外门面，很多方法只是转发</text>
+          <text x="50" y="316" fill="#fff" font-size="13">agent/conversation_loop.py · 真正的循环，新人从这里读</text>
+          <text x="50" y="340" fill="#fff" font-size="13">agent/prompt_builder.py · 拼系统提示零件；会话内尽量只建一次</text>
+          <text x="50" y="364" fill="#fff" font-size="13">agent/context_compressor.py · 唯一允许改历史的地方</text>
+          <text x="50" y="388" fill="#fff" font-size="13">agent/memory_manager.py · 外置记忆唯一入口，同时只能开一个</text>
+        </svg>
+      </div>
+      <p class="svg-cap">图 4 · 系统提示在一次会话里尽量一字不改。插件上下文注入 user 消息，不碰 system。压缩是唯一常规例外。</p>
+
+      <div class="grid cols-3">
+        <div class="mod"><h4>红线 1</h4><p>中途不换系统提示、不换工具清单。斜杠改技能默认下一会话生效。</p></div>
+        <div class="mod"><h4>红线 2</h4><p>消息角色必须一来一回。不能连续两条同样的，也不能中途塞假的用户消息。</p></div>
+        <div class="mod"><h4>红线 3</h4><p>待办、记忆、委派、会话搜索必须由大脑自己处理，不能当普通工具乱调。</p></div>
+      </div>
+
+      <h2 id="tools">8. 工具</h2>
+      <p><span class="tag tool">干活</span> 决定模型菜单上有什么菜、后厨在哪炒。三步缺一不可：注册、编组、暴露。</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 320" role="img">
+          <title>工具三步走</title>
+          <text x="20" y="28" fill="#ffd700" font-size="16" font-weight="700">工具怎么出现在模型面前</text>
+          <rect x="30" y="60" width="210" height="90" rx="12" fill="#5a3216" stroke="#f0b27a"/>
+          <text x="96" y="98" fill="#fff" font-size="16">1 注册</text>
+          <text x="52" y="124" fill="#f5d0b0" font-size="12">tools/*.py → registry</text>
+          <rect x="280" y="60" width="210" height="90" rx="12" fill="#5a3216" stroke="#f0b27a"/>
+          <text x="346" y="98" fill="#fff" font-size="16">2 编组</text>
+          <text x="300" y="124" fill="#f5d0b0" font-size="12">必须写进 toolsets.py</text>
+          <rect x="530" y="60" width="210" height="90" rx="12" fill="#5a3216" stroke="#f0b27a"/>
+          <text x="596" y="98" fill="#fff" font-size="16">3 暴露</text>
+          <text x="548" y="124" fill="#f5d0b0" font-size="12">check_fn 不过就藏起来</text>
+          <rect x="780" y="60" width="190" height="90" rx="12" fill="#6b4e12" stroke="#ffd700"/>
+          <text x="828" y="98" fill="#fff" font-size="16">冻进会话</text>
+          <text x="800" y="124" fill="#f3e2a8" font-size="12">整场对话不再换</text>
+          <path d="M240 105 H280 M490 105 H530 M740 105 H780" stroke="#f0b27a" stroke-width="2"/>
+          <text x="30" y="190" fill="#b8b3a0" font-size="13">执行反过来：模型 tool_call → tool_executor → handle_function_call → registry.dispatch → JSON 字符串</text>
+          <text x="30" y="226" fill="#fff" font-size="13">终端后端：local · docker · ssh · modal · daytona · singularity。每次命令新开 bash，不是一直挂着的那个壳。</text>
+          <text x="30" y="262" fill="#e06c75" font-size="13">坑：注册了但没放进工具集 = 模型永远看不见。schema 里别点名其他工具集的工具，对方可能没启用。</text>
+          <text x="30" y="292" fill="#7d7868" font-size="12">关键文件：tools/registry.py · model_tools.py · toolsets.py · tools/environments/</text>
+        </svg>
+      </div>
+      <p class="svg-cap">图 5 · 新核心工具门槛很高。能用终端 + 读文件，或写成技能 / 插件 / MCP，就不要加核心工具。</p>
+
+      <h2 id="plugins">9. 插件</h2>
+      <p><span class="tag ext">扩展</span> 从仓库、用户目录、项目目录、pip 四处发现扩展。挂钩子、工具、平台、后端，<strong>不准改核心文件</strong>。</p>
+      <div class="grid cols-2">
+        <div class="mod"><h4>自己扫、总管理器跳过</h4><p>记忆后端、模型厂商、上下文引擎各走各的发现路径，避免双重注册。</p></div>
+        <div class="mod"><h4>新渠道 / 新后端</h4><p>消息平台、搜图、搜网页、浏览器走插件。别人家的 SaaS 不要再往这个仓库的 plugins/ 里塞。</p></div>
+      </div>
+      <p class="note">发现时机绑在 <code>import model_tools</code> 上。只读插件状态却没 import 过的路径，要自己再发现一次。</p>
+
+      <h2 id="skills">10. 技能 + 策展</h2>
+      <p><span class="tag ext">扩展</span> 技能是给模型看的说明书，不是新工具。斜杠命令当成用户消息塞进去，不改系统提示，缓存还在。</p>
+      <div class="grid cols-2">
+        <div class="mod"><h4>skills/ · 默认能用</h4><p>大约 72 个。常用：github、creative、productivity、software-development。</p></div>
+        <div class="mod"><h4>optional-skills/ · 默认不启用</h4><p>大约 101 个。重依赖、小众。用 hermes skills install official/… 再装。</p></div>
+      </div>
+      <p class="warn">描述不超过 60 个字、一句、句号结尾。策展只收拾代理自己写的技能，过期归档不删除。钉住的不动。技能类工具禁止分页，模型会只读第一页。</p>
+
+      <h2 id="collab">11. 记忆 / 定时任务 / 看板</h2>
+      <p><span class="tag ext">扩展</span> 三套协作手脚，寿命不一样，别混着用。</p>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 240" role="img">
+          <title>三种协作寿命</title>
+          <rect x="30" y="40" width="290" height="170" rx="14" fill="#2d4a24" stroke="#b6d7a8"/>
+          <text x="140" y="78" fill="#d9f2cf" font-size="16" font-weight="700">记忆</text>
+          <text x="58" y="112" fill="#fff" font-size="13">跨会话记住你是谁</text>
+          <text x="58" y="136" fill="#d9f2cf" font-size="12">外面后端同时只能开一个</text>
+          <text x="58" y="160" fill="#d9f2cf" font-size="12">树里不再加新 provider</text>
+          <text x="58" y="184" fill="#b8b3a0" font-size="12">cron 默认 skip_memory</text>
+          <rect x="355" y="40" width="290" height="170" rx="14" fill="#2d4a24" stroke="#b6d7a8"/>
+          <text x="450" y="78" fill="#d9f2cf" font-size="16" font-weight="700">定时任务</text>
+          <text x="383" y="112" fill="#fff" font-size="13">到点自己跑，活过重启</text>
+          <text x="383" y="136" fill="#d9f2cf" font-size="12">不写回你正在聊的那串</text>
+          <text x="383" y="160" fill="#d9f2cf" font-size="12">3 分钟硬中断防跑飞</text>
+          <text x="383" y="184" fill="#b8b3a0" font-size="12">delegate 活不过进程重启</text>
+          <rect x="680" y="40" width="290" height="170" rx="14" fill="#2d4a24" stroke="#b6d7a8"/>
+          <text x="790" y="78" fill="#d9f2cf" font-size="16" font-weight="700">看板</text>
+          <text x="708" y="112" fill="#fff" font-size="13">多实例一起领任务</text>
+          <text x="708" y="136" fill="#d9f2cf" font-size="12">板与板互相看不见</text>
+          <text x="708" y="160" fill="#d9f2cf" font-size="12">工具不进普通聊天菜单</text>
+          <text x="708" y="184" fill="#b8b3a0" font-size="12">连续失败会自动挡住</text>
+        </svg>
+      </div>
+      <p class="svg-cap">图 6 · 委派是这一轮里的短期 fork；定时任务跨时间；看板跨档案 / 跨人。</p>
+
+      <h2 id="config">12. 配置 / 档案 / 会话 / 测试</h2>
+      <p><span class="tag base">底座</span> 行为进 <code>config.yaml</code>，密钥进 <code>.env</code>。档案是一整套独立的家，路径一律走 <code>get_hermes_home()</code>，不要写死 <code>~/.hermes</code>。</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 250" role="img">
+          <title>三条配置加载链</title>
+          <text x="20" y="28" fill="#ffd700" font-size="16" font-weight="700">三条加载器，勿混用</text>
+          <rect x="30" y="56" width="300" height="120" rx="14" fill="#3b2d5c" stroke="#d5a6e0"/>
+          <text x="120" y="92" fill="#eed8f7" font-size="15" font-weight="700">load_cli_config</text>
+          <text x="58" y="122" fill="#fff" font-size="13">cli.py · 交互终端</text>
+          <text x="58" y="146" fill="#d5a6e0" font-size="12">CLI 专用 defaults + 用户 YAML</text>
+          <rect x="350" y="56" width="300" height="120" rx="14" fill="#3b2d5c" stroke="#d5a6e0"/>
+          <text x="430" y="92" fill="#eed8f7" font-size="15" font-weight="700">load_config</text>
+          <text x="378" y="122" fill="#fff" font-size="13">hermes_cli/config.py</text>
+          <text x="378" y="146" fill="#d5a6e0" font-size="12">setup / tools / 多数子命令</text>
+          <rect x="670" y="56" width="300" height="120" rx="14" fill="#3b2d5c" stroke="#d5a6e0"/>
+          <text x="718" y="92" fill="#eed8f7" font-size="15" font-weight="700">网关直接读 YAML</text>
+          <text x="698" y="122" fill="#fff" font-size="13">gateway/config.py</text>
+          <text x="698" y="146" fill="#d5a6e0" font-size="12">不经过 load_config()</text>
+          <text x="30" y="210" fill="#e06c75" font-size="13">新 key 只加一条，就会出现「终端里生效、网关里没有」。</text>
+        </svg>
+      </div>
+      <p class="svg-cap">图 7 · 档案之间运行时不互相继承配置。要「像 default」只用创建时 <code>--clone</code>。</p>
+
+      <div class="card">
+        <table>
+          <tr><th>底座</th><th>记住什么</th></tr>
+          <tr><td>会话存储</td><td><code>hermes_state.py</code> 是 SQLite + 全文搜索。网关再包一层：这个窗口对应哪段对话。批量跑分 / RL 轨迹不放这里。</td></tr>
+          <tr><td>测试</td><td>不要直接 <code>pytest</code>，用 <code>scripts/run_tests.sh</code>。每个测试文件单独一个进程，清掉密钥，时区固定 UTC。</td></tr>
+          <tr><td>测试写法</td><td>不要快照模型名单、配置版本字面量。要写「两份数据必须满足什么关系」。</td></tr>
+        </table>
+      </div>
+
+      <h2 id="deps">谁可以依赖谁</h2>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 520" role="img">
+          <title>模块依赖</title>
+          <text x="20" y="28" fill="#ffd700" font-size="16" font-weight="700">依赖只能从上往下，别回头撑腰</text>
+          <rect x="330" y="50" width="340" height="48" rx="12" fill="#3b2d5c" stroke="#d5a6e0"/>
+          <text x="400" y="80" fill="#fff" font-size="14">hermes_constants · 谁都能引</text>
+          <path d="M500 98 V120" stroke="#d5a6e0" stroke-width="2"/>
+          <rect x="330" y="120" width="340" height="48" rx="12" fill="#3b2d5c" stroke="#d5a6e0"/>
+          <text x="390" y="150" fill="#fff" font-size="14">config.yaml · 档案 · HERMES_HOME</text>
+          <path d="M500 168 V190" stroke="#d5a6e0" stroke-width="2"/>
+          <rect x="40" y="190" width="280" height="56" rx="12" fill="#2d4a24" stroke="#b6d7a8"/>
+          <text x="110" y="224" fill="#fff" font-size="14">插件发现</text>
+          <rect x="360" y="190" width="280" height="56" rx="12" fill="#2d4a24" stroke="#b6d7a8"/>
+          <text x="430" y="224" fill="#fff" font-size="14">记忆 / 会话库</text>
+          <rect x="680" y="190" width="280" height="56" rx="12" fill="#2d4a24" stroke="#b6d7a8"/>
+          <text x="750" y="224" fill="#fff" font-size="14">cron / kanban</text>
+          <path d="M180 246 V280 H500 V300" fill="none" stroke="#b6d7a8" stroke-width="1.6"/>
+          <path d="M500 246 V300" stroke="#b6d7a8" stroke-width="1.6"/>
+          <path d="M820 246 V280 H500 V300" fill="none" stroke="#b6d7a8" stroke-width="1.6"/>
+          <rect x="330" y="300" width="340" height="48" rx="12" fill="#5a3216" stroke="#f0b27a"/>
+          <text x="430" y="330" fill="#fff" font-size="14">model_tools · 工具编排</text>
+          <path d="M500 348 V370" stroke="#ffd700" stroke-width="2"/>
+          <rect x="330" y="370" width="340" height="48" rx="12" fill="#6b4e12" stroke="#ffd700"/>
+          <text x="430" y="400" fill="#fff" font-size="14">AIAgent · 大脑循环</text>
+          <path d="M500 418 V440" stroke="#7ec8e3" stroke-width="2"/>
+          <rect x="160" y="440" width="680" height="48" rx="12" fill="#1d4e6b" stroke="#7ec8e3"/>
+          <text x="300" y="470" fill="#fff" font-size="14">六张脸 · 定时任务工人 · 看板工人</text>
+        </svg>
+      </div>
+      <p class="svg-cap">图 8 · cron / kanban 可以拉起短命 agent，那是子进程，不是 import 循环。</p>
+
+      <div class="warn">
+        <strong>不该出现的依赖：</strong>
+        插件改核心文件；总管理器去加载记忆 / 模型厂商；定时任务写进主对话；档案运行时互相读配置；看板工具出现在普通聊天菜单；测试写真实 HOME 或带着 API key。
+      </div>
+
+      <h2 id="start">新人怎么读、神文件在哪</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3 style="margin-top:0">建议顺序</h3>
+          <ol>
+            <li>这篇走读 + 官方 Architecture</li>
+            <li><code>conversation_loop.py</code> 的 <code>run_conversation</code></li>
+            <li><code>registry.py</code> → <code>get_tool_definitions</code> → <code>handle_function_call</code></li>
+            <li>按你要改的脸选一条入口</li>
+            <li>加能力：先写技能或用户目录插件</li>
+            <li>测试用 <code>scripts/run_tests.sh</code></li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">还很大的文件</h3>
+          <table>
+            <tr><th>文件</th><th>大约行数</th></tr>
+            <tr><td><code>gateway/run.py</code></td><td>1.97 万</td></tr>
+            <tr><td><code>cli.py</code></td><td>1.59 万</td></tr>
+            <tr><td><code>hermes_cli/main.py</code></td><td>1.37 万</td></tr>
+            <tr><td><code>run_agent.py</code></td><td>0.60 万（多为转发）</td></tr>
+            <tr><td><code>agent/conversation_loop.py</code></td><td>0.52 万</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <p class="note">规模会变：内置技能约 72、可选约 101、推理后端约 30、工具文件约 89、测试文件约 1853。测试应断言关系，不要断言这些数字。</p>
+
+      <footer>
+        本文是仓库走读，不是产品说明书。正式用户文档见
+        <a href="https://hermes-agent.nousresearch.com/docs/">hermes-agent.nousresearch.com/docs</a>
+        · 源码对照
+        <a href="./architecture-walkthrough-zh.md">architecture-walkthrough-zh.md</a>
+      </footer>
+    </main>
+  </div>
+  <script>
+    const links = [...document.querySelectorAll("nav a")];
+    const secs = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    const io = new IntersectionObserver((entries) => {
+      const vis = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!vis) return;
+      links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + vis.target.id));
+    }, { rootMargin: "-20% 0px -70% 0px", threshold: [0, 0.2, 0.6] });
+    secs.forEach(s => io.observe(s));
+  </script>
+</body>
+</html>
