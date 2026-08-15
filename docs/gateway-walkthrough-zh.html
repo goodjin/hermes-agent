@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hermes 消息网关走读</title>
+  <style>
+    :root {
+      --bg: #07070d;
+      --bg-2: #101018;
+      --bg-3: #181822;
+      --line: rgba(126, 200, 227, 0.22);
+      --gold: #ffd700;
+      --ink: #f4f1e4;
+      --muted: #b8b3a0;
+      --dim: #7d7868;
+      --face: #3d7ea6;
+      --danger: #e06c75;
+      --ok: #7dcea0;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(1100px 520px at 0% -10%, rgba(61, 126, 166, 0.16), transparent 50%),
+        radial-gradient(800px 420px at 100% 0%, rgba(255, 215, 0, 0.07), transparent 45%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    a { color: var(--gold); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .app { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+    nav {
+      position: sticky; top: 0; height: 100vh; overflow: auto;
+      padding: 28px 16px 40px; border-right: 1px solid var(--line);
+      background: rgba(7, 7, 13, 0.92);
+    }
+    nav .brand { font-weight: 700; color: #7ec8e3; }
+    nav .sub { color: var(--dim); font-size: 12px; margin: 4px 0 18px; }
+    nav a { display: block; color: var(--muted); padding: 6px 10px; border-radius: 8px; font-size: 13px; }
+    nav a:hover, nav a.active { background: rgba(126, 200, 227, 0.1); color: #7ec8e3; text-decoration: none; }
+    main { padding: 40px 48px 80px; max-width: 1100px; }
+    h1 { font-size: 38px; margin: 0 0 10px; }
+    h2 { font-size: 26px; margin: 52px 0 14px; }
+    h3 { font-size: 19px; margin: 28px 0 10px; }
+    .lead { font-size: 18px; color: var(--muted); max-width: 46em; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+    .chip { border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); border-radius: 999px; padding: 4px 10px; font-size: 12px; }
+    .card, .mod {
+      background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 18px; margin: 14px 0; box-shadow: var(--shadow);
+    }
+    .mod { background: var(--bg-3); }
+    .grid { display: grid; gap: 12px; }
+    .cols-2 { grid-template-columns: 1fr 1fr; }
+    .cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px 10px; vertical-align: top; }
+    th { color: #7ec8e3; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+    .note, .warn {
+      padding: 10px 14px; border-radius: 0 10px 10px 0; color: var(--muted); margin: 14px 0;
+    }
+    .note { border-left: 3px solid var(--gold); background: rgba(255, 215, 0, 0.06); }
+    .warn { border-left: 3px solid var(--danger); background: rgba(224, 108, 117, 0.08); }
+    .svg-wrap { overflow-x: auto; background: #0c0c14; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 16px 0 6px; }
+    .svg-wrap svg { display: block; width: 100%; height: auto; }
+    .svg-cap { color: var(--dim); font-size: 13px; margin: 0 0 24px; }
+    .svg-node { cursor: pointer; }
+    footer { color: var(--dim); font-size: 13px; margin-top: 56px; }
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+      nav { position: relative; height: auto; }
+      main { padding: 22px 16px 56px; }
+      .cols-2, .cols-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav>
+      <div class="brand">Gateway</div>
+      <div class="sub">消息网关走读</div>
+      <a href="#overview">总览</a>
+      <a href="#process">进程怎么起来</a>
+      <a href="#concepts">概念词典</a>
+      <a href="#inbound">一条消息怎么走</a>
+      <a href="#outbound">话怎么送出去</a>
+      <a href="#session">会话生命周期</a>
+      <a href="#features">功能清单</a>
+      <a href="#platforms">平台</a>
+      <a href="#pits">坑和读法</a>
+    </nav>
+    <main>
+      <h1 id="overview">消息网关是一座邮局</h1>
+      <p class="lead">它不负责怎么想。它负责：从聊天软件收进来、认人、找会话、交给大脑、再把话送回去。定时任务和看板派发，默认也住在这个进程里。</p>
+      <div class="meta">
+        <span class="chip">对照 gateway/ + plugins/platforms/</span>
+        <span class="chip">文字版 gateway-walkthrough-zh.md</span>
+        <span class="chip">图均为内联 SVG</span>
+      </div>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 420" role="img">
+          <title>网关五件套</title>
+          <text x="20" y="28" fill="#7ec8e3" font-size="18" font-weight="700">设计成五件套</text>
+          <a class="svg-node" href="#concepts">
+            <rect x="20" y="56" width="180" height="90" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+            <text x="72" y="96" fill="#fff" font-size="16">窗口</text>
+            <text x="48" y="122" fill="#c5e4f2" font-size="12">Adapter 翻译信封</text>
+          </a>
+          <a class="svg-node" href="#inbound">
+            <rect x="220" y="56" width="180" height="90" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+            <text x="268" y="96" fill="#fff" font-size="16">分拣台</text>
+            <text x="240" y="122" fill="#c5e4f2" font-size="12">认人 · 斜杠 · 两道闸</text>
+          </a>
+          <a class="svg-node" href="#session">
+            <rect x="420" y="56" width="180" height="90" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+            <text x="468" y="96" fill="#fff" font-size="16">档案柜</text>
+            <text x="444" y="122" fill="#c5e4f2" font-size="12">窗口 → 哪一段对话</text>
+          </a>
+          <a class="svg-node" href="#inbound">
+            <rect x="620" y="56" width="180" height="90" rx="14" fill="#6b4e12" stroke="#ffd700"/>
+            <text x="676" y="96" fill="#fff" font-size="16">大脑</text>
+            <text x="640" y="122" fill="#f3e2a8" font-size="12">调用并尽量复用</text>
+          </a>
+          <a class="svg-node" href="#outbound">
+            <rect x="820" y="56" width="160" height="90" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+            <text x="860" y="96" fill="#fff" font-size="16">投递员</text>
+            <text x="838" y="122" fill="#c5e4f2" font-size="12">流式 / cron / 镜像</text>
+          </a>
+          <path d="M200 101 H220 M400 101 H420 M600 101 H620 M800 101 H820" stroke="#7ec8e3" stroke-width="2"/>
+          <rect x="20" y="180" width="960" height="210" rx="16" fill="#101018" stroke="rgba(126,200,227,0.22)"/>
+          <text x="40" y="214" fill="#ffe9a0" font-size="15" font-weight="700">两条红线</text>
+          <text x="40" y="250" fill="#fff" font-size="15">1. 每个会话同时只跑一个大脑。新消息要么打断，要么排队，要么旁路成控制命令。</text>
+          <text x="40" y="286" fill="#fff" font-size="15">2. /stop、/approve 必须穿过两道闸，不能排进「等会儿再处理」。否则人和会话会打架。</text>
+          <text x="40" y="330" fill="#b8b3a0" font-size="13">主循环不是「收一条处理一条」。runner 连上各平台后就 wait_for_shutdown，消息由各窗口自己回调推进。</text>
+          <text x="40" y="360" fill="#b8b3a0" font-size="13">一个平台都没连上，网关也会继续跑——定时任务还要 tick。</text>
+        </svg>
+      </div>
+      <p class="svg-cap">图 1 · 网关是长驻 asyncio 进程。大脑是被调用的，不是网关自己实现的。</p>
+
+      <h2 id="process">进程怎么起来</h2>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 280" role="img">
+          <title>启动链</title>
+          <rect x="20" y="30" width="200" height="50" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/>
+          <text x="58" y="60" fill="#fff" font-size="14">hermes gateway</text>
+          <rect x="260" y="30" width="230" height="50" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/>
+          <text x="286" y="60" fill="#fff" font-size="14">run_gateway()</text>
+          <rect x="530" y="30" width="230" height="50" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/>
+          <text x="556" y="60" fill="#fff" font-size="14">start_gateway()</text>
+          <rect x="800" y="30" width="180" height="50" rx="10" fill="#6b4e12" stroke="#ffd700"/>
+          <text x="818" y="60" fill="#fff" font-size="14">等退出信号</text>
+          <path d="M220 55 H260 M490 55 H530 M760 55 H800" stroke="#7ec8e3" stroke-width="2"/>
+          <text x="20" y="120" fill="#7ec8e3" font-size="14" font-weight="700">GatewayRunner 由三块拼起来</text>
+          <rect x="20" y="140" width="300" height="56" rx="10" fill="#181822" stroke="#7ec8e3"/>
+          <text x="70" y="174" fill="#fff" font-size="14">鉴权 mixin</text>
+          <rect x="350" y="140" width="300" height="56" rx="10" fill="#181822" stroke="#7ec8e3"/>
+          <text x="390" y="174" fill="#fff" font-size="14">斜杠命令 mixin</text>
+          <rect x="680" y="140" width="300" height="56" rx="10" fill="#181822" stroke="#7ec8e3"/>
+          <text x="730" y="174" fill="#fff" font-size="14">看板 watcher mixin</text>
+          <text x="20" y="230" fill="#b8b3a0" font-size="13">后台还挂着：会话过期、断线重连、CLI 移交、委派回灌、看板派发、cron 线程。</text>
+          <text x="20" y="256" fill="#b8b3a0" font-size="13">systemd / launchd / s6 只是把同一个 hermes gateway run 挂成服务。</text>
+        </svg>
+      </div>
+      <p class="svg-cap">图 2 · 生命周期、入站管道、跑大脑、流式投递仍在 gateway/run.py，文件仍然很大。</p>
+
+      <h2 id="concepts">概念词典</h2>
+      <div class="grid cols-2">
+        <div class="mod"><h3>MessageEvent</h3><p>统一信封。所有平台都要收成这一份：正文、来源、媒体、是不是系统自己合成的。</p></div>
+        <div class="mod"><h3>SessionSource</h3><p>从哪来、回哪去。平台、聊天 id、私聊还是群、用户、话题、档案。</p></div>
+        <div class="mod"><h3>session_key</h3><p>窗口的路由主键，长期稳定。不要手写，用 <code>build_session_key()</code>。</p></div>
+        <div class="mod"><h3>session_id</h3><p>这一段对话的身份。<code>/new</code>、压缩、过期会换。旧记录不删。</p></div>
+        <div class="mod"><h3>配对 / 白名单</h3><p>默认拒绝。未授权私聊发 8 位码，机器上 <code>hermes pairing approve</code>。没有 <code>/pair</code> 斜杠。</p></div>
+        <div class="mod"><h3>Home channel</h3><p>该平台定时任务和通知的默认家。在那个聊天里发 <code>/sethome</code>。</p></div>
+        <div class="mod"><h3>投递 / 镜像</h3><p>投递是把内容送到别处。镜像是写进目标会话记录。定时任务不写主对话。</p></div>
+        <div class="mod"><h3>Token lock</h3><p>两份档案不能抢同一份机器人凭证。默认一档案一网关进程。</p></div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 220" role="img">
+          <title>两个身份</title>
+          <text x="20" y="28" fill="#7ec8e3" font-size="16" font-weight="700">窗口稳，对话可以换</text>
+          <rect x="40" y="56" width="420" height="130" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+          <text x="160" y="96" fill="#fff" font-size="18">session_key</text>
+          <text x="80" y="128" fill="#c5e4f2" font-size="13">agent:main:telegram:dm:123456</text>
+          <text x="100" y="156" fill="#fff" font-size="13">这个聊天窗口 · 长期稳定</text>
+          <rect x="540" y="56" width="420" height="130" rx="14" fill="#6b4e12" stroke="#ffd700"/>
+          <text x="660" y="96" fill="#fff" font-size="18">session_id</text>
+          <text x="600" y="128" fill="#f3e2a8" font-size="13">20260815_120000_ab12cd34</text>
+          <text x="590" y="156" fill="#fff" font-size="13">这一段聊天 · /new 和压缩会换</text>
+        </svg>
+      </div>
+      <p class="svg-cap">图 3 · 群默认按人各聊各的。论坛话题默认共享一条会话。WhatsApp 会先把两种号码收成同一个身份。</p>
+
+      <h2 id="inbound">一条消息怎么走</h2>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 430" role="img">
+          <title>两道闸</title>
+          <text x="20" y="28" fill="#7ec8e3" font-size="16" font-weight="700">必须过两道闸</text>
+          <rect x="20" y="50" width="150" height="54" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/>
+          <text x="48" y="82" fill="#fff" font-size="13">聊天软件</text>
+          <rect x="200" y="50" width="170" height="54" rx="10" fill="#1d4e6b" stroke="#7ec8e3"/>
+          <text x="228" y="82" fill="#fff" font-size="13">收成信封</text>
+          <rect x="400" y="50" width="190" height="54" rx="10" fill="#5a1e24" stroke="#e06c75"/>
+          <text x="430" y="82" fill="#fff" font-size="13">闸门 1 窗口忙？</text>
+          <rect x="620" y="50" width="190" height="54" rx="10" fill="#5a1e24" stroke="#e06c75"/>
+          <text x="650" y="82" fill="#fff" font-size="13">闸门 2 大脑忙？</text>
+          <rect x="840" y="50" width="140" height="54" rx="10" fill="#6b4e12" stroke="#ffd700"/>
+          <text x="868" y="82" fill="#fff" font-size="13">跑大脑</text>
+          <path d="M170 77 H200 M370 77 H400 M590 77 H620 M810 77 H840" stroke="#7ec8e3" stroke-width="2"/>
+
+          <rect x="20" y="140" width="470" height="250" rx="14" fill="#181822" stroke="#e06c75"/>
+          <text x="40" y="172" fill="#e06c75" font-size="14" font-weight="700">闸门 1 · adapter</text>
+          <text x="40" y="204" fill="#fff" font-size="13">能解析的斜杠 → 立刻交给 runner</text>
+          <text x="40" y="232" fill="#fff" font-size="13">/stop /new → 回一句，再取消旧任务</text>
+          <text x="40" y="260" fill="#fff" font-size="13">/approve /status → 直接处理，不取消</text>
+          <text x="40" y="288" fill="#fff" font-size="13">正在等人回答 → 也要立刻送到</text>
+          <text x="40" y="316" fill="#fff" font-size="13">普通文本 → 合并或排队，到此返回</text>
+          <text x="40" y="352" fill="#b8b3a0" font-size="12">文件：platforms/base.py handle_message()</text>
+
+          <rect x="510" y="140" width="470" height="250" rx="14" fill="#181822" stroke="#e06c75"/>
+          <text x="530" y="172" fill="#e06c75" font-size="14" font-weight="700">闸门 2 · runner</text>
+          <text x="530" y="204" fill="#fff" font-size="13">先清会话变量，再鉴权</text>
+          <text x="530" y="232" fill="#fff" font-size="13">控制命令走专用处理</text>
+          <text x="530" y="260" fill="#fff" font-size="13">其它斜杠：等一下或先 /stop</text>
+          <text x="530" y="288" fill="#fff" font-size="13">普通文本：打断 / 排队 / 插话</text>
+          <text x="530" y="316" fill="#fff" font-size="13">审批必须当场处理，不能丢后台</text>
+          <text x="530" y="352" fill="#b8b3a0" font-size="12">文件：run.py _handle_message()</text>
+        </svg>
+      </div>
+      <p class="svg-cap">图 4 · 新的控制命令如果大脑卡住时还要到达，必须两道闸都绕过，并且当场 await。</p>
+
+      <div class="grid cols-3">
+        <div class="mod"><h3>打断 interrupt</h3><p>默认。新消息打断当前轮，当成下一轮。</p></div>
+        <div class="mod"><h3>排队 queue</h3><p><code>/queue</code> 或忙时模式。不打断，后面单独再跑一轮。</p></div>
+        <div class="mod"><h3>插话 steer</h3><p>插在下一个工具调用之后，不是新开一轮。</p></div>
+      </div>
+      <p class="note">有活跃子代理时，打断会降级成排队，避免把子活弄丢。</p>
+
+      <h2 id="outbound">话怎么送出去</h2>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 230" role="img">
+          <title>三条出站</title>
+          <rect x="20" y="40" width="300" height="150" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+          <text x="110" y="80" fill="#fff" font-size="16" font-weight="700">对话回复</text>
+          <text x="48" y="114" fill="#c5e4f2" font-size="13">能改消息就先发再改</text>
+          <text x="48" y="140" fill="#c5e4f2" font-size="13">不能改就整段发，避免重复</text>
+          <text x="48" y="166" fill="#b8b3a0" font-size="12">Telegram 私聊可用草稿流</text>
+          <rect x="350" y="40" width="300" height="150" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+          <text x="430" y="80" fill="#fff" font-size="16" font-weight="700">定时 / 转送</text>
+          <text x="378" y="114" fill="#c5e4f2" font-size="13">送到家，或指定聊天/话题</text>
+          <text x="378" y="140" fill="#c5e4f2" font-size="13">自己开 cron 会话</text>
+          <text x="378" y="166" fill="#b8b3a0" font-size="12">不写进你正在聊的那串</text>
+          <rect x="680" y="40" width="300" height="150" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+          <text x="780" y="80" fill="#fff" font-size="16" font-weight="700">镜像</text>
+          <text x="708" y="114" fill="#c5e4f2" font-size="13">写进目标会话记录</text>
+          <text x="708" y="140" fill="#c5e4f2" font-size="13">对面下一轮才看得到</text>
+          <text x="708" y="166" fill="#b8b3a0" font-size="12">必须当成用户角色写下</text>
+        </svg>
+      </div>
+      <p class="svg-cap">图 5 · 后台命令跑完的通知，会合成一条内部事件，再走同一套管线。</p>
+
+      <h2 id="session">会话生命周期</h2>
+      <div class="card">
+        <table>
+          <tr><th>情况</th><th>结果</th></tr>
+          <tr><td>这个窗口从没聊过</td><td>新建一段对话</td></tr>
+          <tr><td>还在有效期内</td><td>续上，只更新时间</td></tr>
+          <tr><td>刚重启且还新鲜（默认 1 小时）</td><td>同一段接着聊</td></tr>
+          <tr><td><code>/new</code></td><td>换对话身份，旧记录不删，以后还能 <code>/resume</code></td></tr>
+          <tr><td>闲太久或每天到点</td><td>自动新开；有未超时的后台进程会挡住</td></tr>
+          <tr><td>上下文压缩</td><td>窗口不变，只换成压缩后的子会话</td></tr>
+          <tr><td>压缩到装不下</td><td>整段推倒，避免死循环</td></tr>
+        </table>
+      </div>
+
+      <h2 id="features">功能清单</h2>
+      <div class="grid cols-2">
+        <div class="mod"><h3>斜杠命令</h3><p>和终端共用登记表，网关只分发。<code>/cron</code> 不是聊天命令，调度在进程里跑。</p></div>
+        <div class="mod"><h3>认人</h3><p>配对码、白名单、群要不要 @、斜杠管理员轴。邮件默认不配对。</p></div>
+        <div class="mod"><h3>流式 / 打字 / 进度</h3><p>总开关默认关。Webhook 不能改消息，进度强制关。</p></div>
+        <div class="mod"><h3>语音</h3><p>入站可转写。失败只留一句「转写不了」，不把配置写进历史。</p></div>
+        <div class="mod"><h3>审批</h3><p>危险命令用按钮或 <code>/approve</code> <code>/deny</code>。<code>/yolo</code> 跳过。</p></div>
+        <div class="mod"><h3>Webhook / API</h3><p>HTTP 入站可只投递或先跑大脑。另有 OpenAI 兼容接口。</p></div>
+      </div>
+      <div class="warn">没有热加载平台和 token。改连接必须重启。部分显示键会在下一则消息重读，不是对话中途改。</div>
+
+      <h2 id="platforms">平台</h2>
+      <p>主力已经搬到 <code>plugins/platforms/</code>。核心里还直接捏的，多半是底座或还没迁走的：Signal、微信、QQ、元宝、WhatsApp Cloud、webhook、api_server。</p>
+      <p>Telegram 能力最完整。IRC / 短信 / ntfy 基本只有文本。加新渠道对照插件目录里的 Telegram，不要往核心 if/elif 里塞。</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 210" role="img">
+          <title>认人顺序</title>
+          <text x="20" y="28" fill="#7ec8e3" font-size="16" font-weight="700">认人：默认拒绝，一层层放行</text>
+          <rect x="20" y="50" width="150" height="70" rx="10" fill="#2d4a24" stroke="#b6d7a8"/><text x="48" y="90" fill="#fff" font-size="13">上游已鉴权</text>
+          <rect x="190" y="50" width="150" height="70" rx="10" fill="#2d4a24" stroke="#b6d7a8"/><text x="218" y="90" fill="#fff" font-size="13">允许所有人</text>
+          <rect x="360" y="50" width="150" height="70" rx="10" fill="#2d4a24" stroke="#b6d7a8"/><text x="400" y="90" fill="#fff" font-size="13">白名单</text>
+          <rect x="530" y="50" width="150" height="70" rx="10" fill="#2d4a24" stroke="#b6d7a8"/><text x="568" y="90" fill="#fff" font-size="13">配对库</text>
+          <rect x="700" y="50" width="150" height="70" rx="10" fill="#2d4a24" stroke="#b6d7a8"/><text x="728" y="90" fill="#fff" font-size="13">全局放开</text>
+          <rect x="870" y="50" width="110" height="70" rx="10" fill="#5a1e24" stroke="#e06c75"/><text x="900" y="90" fill="#fff" font-size="13">拒绝</text>
+          <text x="20" y="160" fill="#b8b3a0" font-size="13">未授权私聊默认发 8 位码（1 小时过期）。未授权群聊默认静默丢掉。</text>
+          <text x="20" y="186" fill="#e06c75" font-size="13">旧文档里的 /pair 斜杠已经不存在。用：hermes pairing approve telegram 验证码</text>
+        </svg>
+      </div>
+      <p class="svg-cap">图 6 · 配置不走 CLI 那套默认深合并。只写在默认配置里的键，网关可能当没配。</p>
+
+      <h2 id="pits">坑和读法</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3 style="margin-top:0">最容易踩的</h3>
+          <ol>
+            <li>控制命令必须过两道闸，并且当场处理</li>
+            <li>会话变量是任务本地的，不要写全局环境变量</li>
+            <li>复用大脑是为了省钱，中途别换工具清单</li>
+            <li>新配置要记得网关自己那条加载器</li>
+            <li>英文 internals 有几处落后，以代码和这篇为准</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">建议阅读顺序</h3>
+          <ol>
+            <li>这篇 + 图</li>
+            <li><code>base.py</code> 的信封和闸门 1</li>
+            <li><code>session.py</code> 的来源和路由键</li>
+            <li><code>run.py</code> 的闸门 2 和跑大脑</li>
+            <li>加渠道：<code>plugins/platforms/telegram/</code></li>
+            <li><code>scripts/run_tests.sh tests/gateway/ -q</code></li>
+          </ol>
+        </div>
+      </div>
+
+      <footer>
+        总览见 <a href="./architecture-walkthrough-zh.html">模块走读网页</a>
+        · 文字版 <a href="./gateway-walkthrough-zh.md">gateway-walkthrough-zh.md</a>
+        · 官方英文 <a href="../website/docs/developer-guide/gateway-internals.md">Gateway Internals</a>
+      </footer>
+    </main>
+  </div>
+  <script>
+    const links = [...document.querySelectorAll("nav a")];
+    const secs = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    const io = new IntersectionObserver((entries) => {
+      const vis = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!vis) return;
+      links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + vis.target.id));
+    }, { rootMargin: "-20% 0px -70% 0px", threshold: [0, 0.25, 0.6] });
+    secs.forEach(s => io.observe(s));
+  </script>
+</body>
+</html>

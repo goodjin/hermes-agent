@@ -357,7 +357,7 @@
           <text x="20" y="226" fill="#e06c75" font-size="13">两道闸都要绕过：adapter 排队 + runner 拦截 /stop /approve。审批命令不能丢进后台队列。</text>
         </svg>
       </div>
-      <p class="svg-cap">图 3 · 新平台写 <code>plugins/platforms/</code>，别往 <code>gateway/platforms/</code> 塞。创建适配器时先查插件表，再走内置兜底。</p>
+      <p class="svg-cap">图 3 · 新平台写 <code>plugins/platforms/</code>，别往 <code>gateway/platforms/</code> 塞。更细的走读见 <a href="./gateway-walkthrough-zh.html">网关专页</a>。</p>
 
       <h2 id="tui">3. TUI</h2>
       <p><span class="tag face">入口</span> 更好看的终端界面。屏幕是 TypeScript 画的，会话和大脑还是 Python。两个进程用 JSON-RPC 说话。</p>

@@ -120,6 +120,8 @@ Hermes 是 Nous Research 做的个人 AI 代理。同一套大脑可以挂在终
 
 **坑：** 消息有两道闸——adapter 的 `_pending_messages`，以及 runner 对 `/stop` `/approve` 的拦截。审批类命令必须两道都绕过，且不能丢进后台 `_process_message_background()`，否则和会话生命周期打架。
 
+更细的走读：[`gateway-walkthrough-zh.md`](./gateway-walkthrough-zh.md) · [网页](./gateway-walkthrough-zh.html)。
+
 ---
 
 ### 3.3 TUI（新终端界面）
