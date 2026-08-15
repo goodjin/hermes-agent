@@ -362,18 +362,18 @@
       <h2 id="tui">3. TUI</h2>
       <p><span class="tag face">入口</span> 更好看的终端界面。屏幕是 TypeScript 画的，会话和大脑还是 Python。两个进程用 JSON-RPC 说话。</p>
       <p>关键文件：<code>ui-tui/src/app.tsx</code>、<code>tui_gateway/server.py</code>、<code>tui_gateway/slash_worker.py</code>。</p>
-      <p class="note">网页后台的聊天页就是把这个 TUI 嵌进浏览器。不要在 Dashboard 的 React 里重做主对话。斜杠命令还会再开第三个进程（复用经典 CLI）。</p>
+      <p class="note">网页后台的聊天页就是把这个 TUI 嵌进浏览器。不要在 Dashboard 的 React 里重做主对话。斜杠命令还会再开第三个进程（复用经典 CLI）。更细的走读见 <a href="./tui-walkthrough-zh.html">TUI 专页</a>。</p>
 
       <h2 id="dashboard">4. 网页后台</h2>
       <p><span class="tag face">入口</span> 浏览器里管配置、定时任务、技能、日志。聊天页嵌的是真 TUI（xterm + PTY），不是重写的聊天。</p>
-      <p><code>hermes serve</code> 和它是同一套后端，只是不打开浏览器，给桌面 App 用。PTY 只认 POSIX，原生 Windows 的 <code>/chat</code> 不可用。</p>
+      <p><code>hermes serve</code> 和它是同一套后端，只是不打开浏览器，给桌面 App 用。PTY 只认 POSIX，原生 Windows 的 <code>/chat</code> 不可用。聊天页细节见 <a href="./tui-walkthrough-zh.html">TUI 专页</a>。</p>
 
       <h2 id="desktop">5. 桌面 App</h2>
       <p><span class="tag face">入口</span> Electron 独立聊天窗口，自己画输入框和对话，<strong>不嵌 TUI</strong>。和网页可以共用 <code>apps/shared</code> 传输，不能共用页面。</p>
-      <p class="note">斜杠面板会藏终端专用 / 消息专用命令，但用户自己装的技能命令必须露出来。收太紧会看起来像功能丢了。</p>
+      <p class="note">斜杠面板会藏终端专用 / 消息专用命令，但用户自己装的技能命令必须露出来。收太紧会看起来像功能丢了。更细的走读见 <a href="./desktop-walkthrough-zh.html">桌面专页</a>。</p>
 
       <h2 id="acp">6. 编辑器 ACP</h2>
-      <p><span class="tag face">入口</span> 给 VS Code / Zed / JetBrains 当编辑器里的 Agent。也是 JSON-RPC，但和 TUI 那套不是一回事。标准输出只能给协议用，<code>print</code> 调试会把编辑器搞崩。</p>
+      <p><span class="tag face">入口</span> 给 VS Code / Zed / JetBrains 当编辑器里的 Agent。也是 JSON-RPC，但和 TUI 那套不是一回事。标准输出只能给协议用，<code>print</code> 调试会把编辑器搞崩。更细的走读见 <a href="./acp-walkthrough-zh.html">ACP 专页</a>。</p>
 
       <h2 id="brain">7. 大脑</h2>
       <p><span class="tag brain">干活</span> 把你一句话跑成一整轮：拼提示、问模型、派工具、压缩上下文、写记忆。不自己实现读文件、跑命令、开浏览器。</p>
@@ -579,6 +579,7 @@
             <li>这篇走读 + 官方 Architecture</li>
             <li><a href="./gateway-walkthrough-zh.html">网关</a> → <a href="./brain-walkthrough-zh.html">大脑</a> → <a href="./tools-walkthrough-zh.html">工具</a> → <a href="./add-platform-walkthrough-zh.html">加平台</a></li>
             <li><a href="./plugins-walkthrough-zh.html">插件</a> → <a href="./skills-walkthrough-zh.html">技能</a> → <a href="./collab-walkthrough-zh.html">记忆 / 定时 / 看板</a> → <a href="./base-walkthrough-zh.html">底座</a></li>
+            <li><a href="./tui-walkthrough-zh.html">TUI / 网页聊天</a> → <a href="./desktop-walkthrough-zh.html">桌面</a> → <a href="./acp-walkthrough-zh.html">编辑器</a></li>
             <li><code>conversation_loop.py</code> 的 <code>run_conversation</code></li>
             <li>加能力：先写技能或用户目录插件</li>
             <li>测试用 <code>scripts/run_tests.sh</code></li>

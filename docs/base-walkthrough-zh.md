@@ -2,7 +2,7 @@
 
 > **对照代码：** `hermes_cli/config.py`、`cli.py`、`gateway/config.py`、`hermes_constants.py`、`hermes_state.py`、`scripts/run_tests.sh`  
 > **配套网页：** [`base-walkthrough-zh.html`](./base-walkthrough-zh.html)  
-> **上一篇：** [记忆 / 定时 / 看板](./collab-walkthrough-zh.md) · **总览：** [模块走读](./architecture-walkthrough-zh.md)
+> **上一篇：** [记忆 / 定时 / 看板](./collab-walkthrough-zh.md) · **下一篇：** [TUI 与网页聊天](./tui-walkthrough-zh.md) · **总览：** [模块走读](./architecture-walkthrough-zh.md)
 
 第四层是家底：设置从哪读、每个档案住哪、对话记在哪、测试怎么跑才和 CI 一样。
 

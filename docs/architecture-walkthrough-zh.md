@@ -145,6 +145,8 @@ Hermes 是 Nous Research 做的个人 AI 代理。同一套大脑可以挂在终
 
 **别在这儿做：** 网页后台的 `/chat` 就是嵌这个 TUI。不要在 Dashboard 的 React 里重做 transcript / composer。
 
+更细的走读：[`tui-walkthrough-zh.md`](./tui-walkthrough-zh.md) · [网页](./tui-walkthrough-zh.html)。
+
 ---
 
 ### 3.4 网页后台（Dashboard）
@@ -162,7 +164,7 @@ Hermes 是 Nous Research 做的个人 AI 代理。同一套大脑可以挂在终
 
 `hermes serve` 是同一套后端、不打开浏览器，给桌面 App 用。
 
-**坑：** PTY 只认 POSIX，原生 Windows 的 `/chat` 不可用（WSL 可以）。侧栏可以是 React，但失败不能拖死终端。
+**坑：** PTY 只认 POSIX，原生 Windows 的 `/chat` 不可用（WSL 可以）。侧栏可以是 React，但失败不能拖死终端。网页聊天和 TUI 是同一篇走读。
 
 ---
 
@@ -181,6 +183,8 @@ Hermes 是 Nous Research 做的个人 AI 代理。同一套大脑可以挂在终
 
 **坑：** `serve` 是后来才有的。老 `hermes` 不认这个子命令，必须 fallback，否则升级中途桌面全挂。收紧斜杠白名单时，别把 skill / quick command 一起滤掉——执行还在，补全没了，看起来像丢了功能。
 
+更细的走读：[`desktop-walkthrough-zh.md`](./desktop-walkthrough-zh.md) · [网页](./desktop-walkthrough-zh.html)。
+
 ---
 
 ### 3.6 编辑器集成（ACP）
@@ -192,6 +196,8 @@ Hermes 是 Nous Research 做的个人 AI 代理。同一套大脑可以挂在终
 也是 stdin/stdout 上的 JSON-RPC，但协议和 TUI 那套**不是一回事**。标准输出只能给协议用，`print` 调试会把编辑器搞崩。
 
 `session/load` 必须先把历史用 notification 重放完，再回 RPC——Zed 等客户端按这个时序接 transcript。
+
+更细的走读：[`acp-walkthrough-zh.md`](./acp-walkthrough-zh.md) · [网页](./acp-walkthrough-zh.html)。
 
 ---
 
@@ -652,7 +658,10 @@ kanban
 7. [技能 + 策展](./skills-walkthrough-zh.md)
 8. [记忆 / 定时 / 看板](./collab-walkthrough-zh.md)
 9. [配置 / 档案 / 会话 / 测试](./base-walkthrough-zh.md)
-10. 跑测试：`scripts/run_tests.sh tests/<相关目录>/ -q`
+10. [TUI 与网页聊天](./tui-walkthrough-zh.md)
+11. [桌面 App](./desktop-walkthrough-zh.md)
+12. [编辑器 ACP](./acp-walkthrough-zh.md)
+13. 跑测试：`scripts/run_tests.sh tests/<相关目录>/ -q`
 
 ---
 
