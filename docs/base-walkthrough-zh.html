@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hermes 配置 / 档案 / 会话 / 测试走读</title>
+  <style>
+    :root { --bg:#07070d; --bg-2:#101018; --bg-3:#181822; --line:rgba(213,166,224,.28); --gold:#ffd700; --ink:#f4f1e4; --muted:#b8b3a0; --dim:#7d7868; --danger:#e06c75; --radius:16px; }
+    * { box-sizing:border-box; } html { scroll-behavior:smooth; }
+    body { margin:0; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; background:radial-gradient(900px 480px at 50% 0%,rgba(213,166,224,.14),transparent 50%),var(--bg); color:var(--ink); line-height:1.7; }
+    a { color:#d5a6e0; text-decoration:none; } a:hover { text-decoration:underline; }
+    .app { display:grid; grid-template-columns:240px 1fr; min-height:100vh; }
+    nav { position:sticky; top:0; height:100vh; overflow:auto; padding:28px 16px; border-right:1px solid var(--line); background:rgba(7,7,13,.92); }
+    nav .brand { font-weight:700; color:#eed8f7; } nav .sub { color:var(--dim); font-size:12px; margin:4px 0 16px; }
+    nav a { display:block; color:var(--muted); padding:6px 10px; border-radius:8px; font-size:13px; }
+    nav a:hover, nav a.active { background:rgba(213,166,224,.12); color:#eed8f7; text-decoration:none; }
+    main { padding:40px 48px 80px; max-width:1100px; }
+    h1 { font-size:34px; margin:0 0 10px; } h2 { font-size:24px; margin:44px 0 12px; }
+    .lead { font-size:18px; color:var(--muted); }
+    .chip { border:1px solid var(--line); background:var(--bg-2); color:var(--muted); border-radius:999px; padding:4px 10px; font-size:12px; margin-right:6px; }
+    .mod { background:var(--bg-3); border:1px solid var(--line); border-radius:var(--radius); padding:16px; }
+    .grid { display:grid; gap:12px; } .cols-2 { grid-template-columns:1fr 1fr; } .cols-3 { grid-template-columns:1fr 1fr 1fr; }
+    table { width:100%; border-collapse:collapse; font-size:14px; } th,td { border-bottom:1px solid var(--line); text-align:left; padding:8px 10px; vertical-align:top; } th { color:#eed8f7; }
+    code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.92em; }
+    .note,.warn { padding:10px 14px; border-radius:0 10px 10px 0; color:var(--muted); margin:14px 0; }
+    .note { border-left:3px solid #d5a6e0; background:rgba(213,166,224,.08); }
+    .warn { border-left:3px solid var(--danger); background:rgba(224,108,117,.08); }
+    .svg-wrap { overflow-x:auto; background:#0c0c14; border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin:16px 0 6px; }
+    .svg-wrap svg { display:block; width:100%; height:auto; } .svg-cap { color:var(--dim); font-size:13px; margin:0 0 22px; }
+    footer { color:var(--dim); font-size:13px; margin-top:48px; }
+    @media (max-width:960px) { .app{grid-template-columns:1fr;} nav{position:relative;height:auto;} main{padding:22px 16px;} .cols-2,.cols-3{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<div class="app">
+<nav>
+  <div class="brand">底座</div>
+  <div class="sub">第四层 · 家底</div>
+  <a href="#config">配置分家</a>
+  <a href="#loaders">三条加载器</a>
+  <a href="#profile">档案两套锚</a>
+  <a href="#session">会话放哪</a>
+  <a href="#test">怎么跑测试</a>
+</nav>
+<main>
+  <h1 id="config">家底：从哪读、住哪、记哪、怎么验</h1>
+  <p class="lead">行为进 yaml，密钥进 .env。档案是岛。测试只走一条脚本。</p>
+  <p><span class="chip">文字版 base-walkthrough-zh.md</span></p>
+
+  <div class="grid cols-2">
+    <div class="mod"><h3>config.yaml</h3><p>模型、开关、超时、显示。给人看的都写这里。</p></div>
+    <div class="mod"><h3>.env</h3><p>只放密钥。不要再发明「请用户设 HERMES_*」。</p></div>
+  </div>
+  <p class="note">只在现有栏目下加可选开关，不用改版本号。要改名、搬家才写迁移。</p>
+
+  <h2 id="loaders">三条加载器</h2>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 220" role="img">
+      <title>三条配置加载链</title>
+      <rect x="20" y="30" width="300" height="120" rx="12" fill="#3b2d5c" stroke="#d5a6e0"/>
+      <text x="90" y="78" fill="#eed8f7" font-size="16" font-weight="700">交互终端</text>
+      <text x="48" y="110" fill="#fff" font-size="13">自己的 defaults，不是总表</text>
+      <rect x="350" y="30" width="300" height="120" rx="12" fill="#3b2d5c" stroke="#d5a6e0"/>
+      <text x="410" y="78" fill="#eed8f7" font-size="16" font-weight="700">tools / setup</text>
+      <text x="378" y="110" fill="#fff" font-size="13">先拷总表，再和用户 yaml 合并</text>
+      <rect x="680" y="30" width="300" height="120" rx="12" fill="#3b2d5c" stroke="#d5a6e0"/>
+      <text x="760" y="78" fill="#eed8f7" font-size="16" font-weight="700">网关运行时</text>
+      <text x="708" y="110" fill="#fff" font-size="13">只抽认识的键，不补全默认</text>
+      <text x="20" y="190" fill="#e06c75" font-size="13">新开关只加总表：子命令看得到，聊天网关可能没有。</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 1 · 改一个键要想清楚三条路谁会读到。</p>
+
+  <h2 id="profile">档案：两套锚</h2>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 200" role="img">
+      <title>档案两套锚</title>
+      <rect x="40" y="30" width="420" height="130" rx="14" fill="#3b2d5c" stroke="#d5a6e0"/>
+      <text x="120" y="78" fill="#eed8f7" font-size="16" font-weight="700">当前档案的家</text>
+      <text x="70" y="112" fill="#fff" font-size="13">配置 · 密钥 · 会话 · 技能 · 定时</text>
+      <text x="70" y="136" fill="#d5a6e0" font-size="12">get_hermes_home()</text>
+      <rect x="540" y="30" width="420" height="130" rx="14" fill="#2d4a24" stroke="#b6d7a8"/>
+      <text x="620" y="78" fill="#d9f2cf" font-size="16" font-weight="700">Hermes 根（所有档案）</text>
+      <text x="570" y="112" fill="#fff" font-size="13">profile list · 看板库 · 当前档案名</text>
+      <text x="570" y="136" fill="#b6d7a8" font-size="12">get_default_hermes_root()</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 2 · 运行时互不继承配置。要像 default，创建时 --clone。看板走根，定时走本档案。</p>
+
+  <h2 id="session">会话放哪</h2>
+  <div class="grid cols-3">
+    <div class="mod"><h3>state.db</h3><p>会话和消息，带全文搜索。</p></div>
+    <div class="mod"><h3>sessions.json</h3><p>网关：这个窗口对应哪段对话。</p></div>
+    <div class="mod"><h3>MEMORY.md</h3><p>给人看的本子，不进库。</p></div>
+  </div>
+  <p class="warn">压缩默认不换会话 id。还写「压缩会拆出子会话」的文档落后了。只有关掉 in-place 才走老路。</p>
+
+  <h2 id="test">怎么跑测试</h2>
+  <p>只用 <code>scripts/run_tests.sh</code>。它清密钥、固定时区，按每个测试文件一个新进程跑。官方还写 xdist——落后了。</p>
+  <div class="grid cols-2">
+    <div class="mod"><h3>测档案</h3><p>Path.home() 和 HERMES_HOME 一起改。只改后者，列表仍去真家里找。</p></div>
+    <div class="mod"><h3>别快照</h3><p>不要写死模型名单、配置版本号。写两份数据必须满足的关系。</p></div>
+  </div>
+  <div class="warn">禁止写死 ~/.hermes。测试夹具会改 HERMES_HOME，但不会改 HOME。</div>
+  <footer>
+    <a href="./collab-walkthrough-zh.html">← 记忆 / 定时 / 看板</a>
+    · <a href="./architecture-walkthrough-zh.html">总览</a>
+    · <a href="./base-walkthrough-zh.md">文字版</a>
+  </footer>
+</main>
+</div>
+<script>
+const links=[...document.querySelectorAll("nav a")];
+const secs=links.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const io=new IntersectionObserver(es=>{const v=es.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0]; if(!v)return; links.forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+v.target.id));},{rootMargin:"-20% 0px -70% 0px",threshold:[0,.25,.6]});
+secs.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>

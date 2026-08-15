@@ -2,7 +2,7 @@
 
 > **对照代码：** `agent/memory_manager.py`、`cron/`、`tools/kanban_tools.py`  
 > **配套网页：** [`collab-walkthrough-zh.html`](./collab-walkthrough-zh.html)  
-> **上一篇：** [技能](./skills-walkthrough-zh.md) · **总览：** [模块走读](./architecture-walkthrough-zh.md)
+> **上一篇：** [技能](./skills-walkthrough-zh.md) · **下一篇：** [配置 / 档案 / 会话 / 测试](./base-walkthrough-zh.md) · **总览：** [模块走读](./architecture-walkthrough-zh.md)
 
 三套协作手脚，寿命不一样，别混着用。旁边还有更短命的委派：这一轮里的 fork，进程一死就没了。
 

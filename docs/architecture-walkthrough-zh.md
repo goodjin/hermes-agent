@@ -573,9 +573,9 @@ kanban
 `hermes_state.py` 的 `SessionDB` 是 SQLite + FTS5。CLI、TUI、网关共用。  
 `gateway/session.py` 再包一层：这个聊天窗口对应哪段对话。
 
-压缩会拆出子会话（`parent_session_id`）。`/branch` 的孩子会显示；delegate 子 agent 会随父会话级联删。Batch / RL trajectory **故意不放这里**。
+**压缩默认不换会话 id**（`compression.in_place: true`）：旧轮次软归档，id 不动。只有关掉 in-place 才拆出子会话（`parent_session_id`）。`/branch` 的孩子会显示；delegate 子 agent 会随父会话级联删。Batch / RL trajectory **故意不放这里**。
 
-测试不准写真实 `~/.hermes/`（`tests/conftest.py` 会把 `HERMES_HOME` 指到临时目录）。
+测试不准写真实 `~/.hermes/`（`tests/conftest.py` 会把 `HERMES_HOME` 指到临时目录，但不会改 `HOME`）。
 
 ---
 
@@ -583,9 +583,11 @@ kanban
 
 **不要直接跑 `pytest`。** 用 `scripts/run_tests.sh`。
 
-它保证和 CI 同构：空环境、清密钥、`TZ=UTC`、`LANG=C.UTF-8`、每个测试文件一个新 Python 进程。直接跑很容易「我这过了、CI 挂」。
+它保证和 CI 同构：空环境、清密钥、`TZ=UTC`、`LANG=C.UTF-8`、每个测试文件一个新 Python 进程。官方英文还写 `-n auto` xdist——**落后了**。直接跑很容易「我这过了、CI 挂」。
 
 不要写快照式测试（模型名单、config version 字面量、枚举个数）。要写「两份数据必须满足什么关系」的不变量。
+
+更细的走读：[`base-walkthrough-zh.md`](./base-walkthrough-zh.md) · [网页](./base-walkthrough-zh.html)。
 
 ---
 
@@ -649,7 +651,8 @@ kanban
 6. [插件系统](./plugins-walkthrough-zh.md)
 7. [技能 + 策展](./skills-walkthrough-zh.md)
 8. [记忆 / 定时 / 看板](./collab-walkthrough-zh.md)
-9. 跑测试：`scripts/run_tests.sh tests/<相关目录>/ -q`
+9. [配置 / 档案 / 会话 / 测试](./base-walkthrough-zh.md)
+10. 跑测试：`scripts/run_tests.sh tests/<相关目录>/ -q`
 
 ---
 

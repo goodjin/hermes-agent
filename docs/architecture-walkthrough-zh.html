@@ -523,13 +523,13 @@
           <text x="30" y="210" fill="#e06c75" font-size="13">新 key 只加一条，就会出现「终端里生效、网关里没有」。</text>
         </svg>
       </div>
-      <p class="svg-cap">图 7 · 档案之间运行时不互相继承配置。要「像 default」只用创建时 <code>--clone</code>。</p>
+      <p class="svg-cap">图 7 · 档案之间运行时不互相继承配置。要「像 default」只用创建时 <code>--clone</code>。更细的走读见 <a href="./base-walkthrough-zh.html">底座专页</a>。</p>
 
       <div class="card">
         <table>
           <tr><th>底座</th><th>记住什么</th></tr>
-          <tr><td>会话存储</td><td><code>hermes_state.py</code> 是 SQLite + 全文搜索。网关再包一层：这个窗口对应哪段对话。批量跑分 / RL 轨迹不放这里。</td></tr>
-          <tr><td>测试</td><td>不要直接 <code>pytest</code>，用 <code>scripts/run_tests.sh</code>。每个测试文件单独一个进程，清掉密钥，时区固定 UTC。</td></tr>
+          <tr><td>会话存储</td><td><code>hermes_state.py</code> 是 SQLite + 全文搜索。网关再包一层：这个窗口对应哪段对话。压缩默认不换会话 id。批量跑分 / RL 轨迹不放这里。</td></tr>
+          <tr><td>测试</td><td>不要直接 <code>pytest</code>，用 <code>scripts/run_tests.sh</code>。每个测试文件单独一个进程，清掉密钥，时区固定 UTC。已经不是 xdist。</td></tr>
           <tr><td>测试写法</td><td>不要快照模型名单、配置版本字面量。要写「两份数据必须满足什么关系」。</td></tr>
         </table>
       </div>
@@ -578,7 +578,7 @@
           <ol>
             <li>这篇走读 + 官方 Architecture</li>
             <li><a href="./gateway-walkthrough-zh.html">网关</a> → <a href="./brain-walkthrough-zh.html">大脑</a> → <a href="./tools-walkthrough-zh.html">工具</a> → <a href="./add-platform-walkthrough-zh.html">加平台</a></li>
-            <li><a href="./plugins-walkthrough-zh.html">插件</a> → <a href="./skills-walkthrough-zh.html">技能</a> → <a href="./collab-walkthrough-zh.html">记忆 / 定时 / 看板</a></li>
+            <li><a href="./plugins-walkthrough-zh.html">插件</a> → <a href="./skills-walkthrough-zh.html">技能</a> → <a href="./collab-walkthrough-zh.html">记忆 / 定时 / 看板</a> → <a href="./base-walkthrough-zh.html">底座</a></li>
             <li><code>conversation_loop.py</code> 的 <code>run_conversation</code></li>
             <li>加能力：先写技能或用户目录插件</li>
             <li>测试用 <code>scripts/run_tests.sh</code></li>
