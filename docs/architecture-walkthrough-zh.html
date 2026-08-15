@@ -474,7 +474,7 @@
           <text x="450" y="78" fill="#d9f2cf" font-size="16" font-weight="700">定时任务</text>
           <text x="383" y="112" fill="#fff" font-size="13">到点自己跑，活过重启</text>
           <text x="383" y="136" fill="#d9f2cf" font-size="12">不写回你正在聊的那串</text>
-          <text x="383" y="160" fill="#d9f2cf" font-size="12">3 分钟硬中断防跑飞</text>
+          <text x="383" y="160" fill="#d9f2cf" font-size="12">卡住默认 10 分钟才打断</text>
           <text x="383" y="184" fill="#b8b3a0" font-size="12">delegate 活不过进程重启</text>
           <rect x="680" y="40" width="290" height="170" rx="14" fill="#2d4a24" stroke="#b6d7a8"/>
           <text x="790" y="78" fill="#d9f2cf" font-size="16" font-weight="700">看板</text>
@@ -485,6 +485,21 @@
         </svg>
       </div>
       <p class="svg-cap">图 6 · 委派是这一轮里的短期 fork；定时任务跨时间；看板跨档案 / 跨人。</p>
+
+      <div class="card">
+        <table>
+          <tr><th></th><th>记忆</th><th>定时任务</th><th>看板</th></tr>
+          <tr><td>解决什么</td><td>跨会话记住你是谁</td><td>到点自己跑，结果发到聊天软件</td><td>多档案 / 工人一起领任务</td></tr>
+          <tr><td>活多久</td><td>跟 HERMES_HOME 一样久。外置后端同时只能开一个</td><td><code>jobs.json</code> 活过重启；这一枪的进程不活过</td><td>板上的任务活过重启；工人是短命的 <code>hermes -p</code> 进程</td></tr>
+          <tr><td>和主对话</td><td>贴在主对话上：系统提示一块 + 每轮临时贴回忆</td><td>自己开 <code>cron_…</code> 会话，默认不写回你正在聊的那串</td><td>普通聊天菜单里没有工具；工人被 dispatcher 拉起才带</td></tr>
+          <tr><td>配置入口</td><td><code>memory.provider</code>；<code>hermes memory setup</code></td><td><code>cron.*</code>；人用 <code>hermes cron</code>，模型用 <code>cronjob</code></td><td><code>kanban.*</code>；人用 <code>hermes kanban</code></td></tr>
+          <tr><td>家在哪</td><td>当前档案的家</td><td>按档案隔离：<code>get_hermes_home()/cron/</code></td><td>故意跨档案共享：锚在 Hermes 根</td></tr>
+          <tr><td>谁在转</td><td>没有后台转它，主循环每轮 prefetch / sync</td><td>默认网关守护线程，60 秒 <code>tick()</code></td><td>默认网关 asyncio，60 秒 <code>dispatch_once()</code></td></tr>
+          <tr><td>红线</td><td>树里不再加 provider；同时只能一个外置；cron / 子代理 <code>skip_memory</code></td><td>不写主会话；cron 工人禁用 <code>cronjob</code> / <code>clarify</code> / <code>messaging</code>；卡住默认 600 秒才打断（不是 3 分钟硬砍）</td><td>普通聊天不露工具；board 是硬墙，tenant 是软标签；连续失败默认 2 次自动 block</td></tr>
+        </table>
+      </div>
+      <p class="note">调度格式以 <code>parse_schedule()</code> 为准：<code>30m</code> 是一次性，<code>every 30m</code> 才循环，五段 cron，或 ISO 时间。文档里的 <code>every monday 9am</code> 解析器不认，请写成 <code>0 9 * * 1</code>。</p>
+      <p class="warn">记忆是两层：内置 MEMORY.md / USER.md 一直在；外置（honcho、mem0、hindsight、holographic、openviking、retaindb、byterover、supermemory）用 <code>memory.provider</code> 只挑一个。新后端独立仓库，别往 <code>plugins/memory/</code> 里加目录。</p>
 
       <h2 id="config">12. 配置 / 档案 / 会话 / 测试</h2>
       <p><span class="tag base">底座</span> 行为进 <code>config.yaml</code>，密钥进 <code>.env</code>。档案是一整套独立的家，路径一律走 <code>get_hermes_home()</code>，不要写死 <code>~/.hermes</code>。</p>

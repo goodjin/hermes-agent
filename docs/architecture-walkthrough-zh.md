@@ -339,19 +339,196 @@ Hermes 是 Nous Research 做的个人 AI 代理。同一套大脑可以挂在终
 
 ### 5.3 记忆 / 定时任务 / 看板
 
-这三块都是「协作手脚」，别混：
+这三块都是「协作手脚」，别混。一句话：
 
-| 块 | 解决什么 | 活过多久 | 关键入口 |
-|----|----------|----------|----------|
-| **记忆** | 跨会话记住你是谁、做过什么 | 长期。外面后端同时只能开一个 | `agent/memory_manager.py` + `plugins/memory/` |
-| **定时任务** | 到点自己跑，结果发到聊天软件 | 活过进程重启 | `cron/jobs.py` + `cron/scheduler.py` |
-| **看板** | 多个实例一起领任务 | 活过重启，板与板互相看不见 | `hermes_cli/kanban.py` + `tools/kanban_tools.py` |
+- **记忆**是「下次再聊还认得你」——贴在主对话上，长期活着。
+- **定时任务**是「到点自己跑一趟」——另开一间小屋，活过进程重启。
+- **看板**是「好几个人/几个档案一起领活」——任务写在共享板上，工人是另起的进程。
 
-**记忆红线：** 树里不再加新 memory provider。新后端独立仓库，实现同一个 ABC。Cron 显式 `skip_memory=True`，免得定时任务污染用户画像。
+旁边还有第四种寿命更短的：`delegate_task`。它是这一轮里的短期 fork，进程一死就没了。要跨重启，用 cron 或看板，别用委派。
 
-**定时任务红线：** 必须锚在 `get_hermes_home()`。投递**不写回**用户主会话，自己开 cron 会话，避免角色交替被打乱。3 分钟硬中断防跑飞。后台 `delegate_task` 活不过进程重启；要耐久就用 cron。
+#### 三者对照（先看这张表）
 
-**看板红线：** 别把 kanban 工具默认塞进核心 toolset。只有 `HERMES_KANBAN_TASK` 或配置开了 `kanban` toolset 才出现。Board 是硬边界；连续失败（默认 2 次）自动 block。
+| | 记忆 | 定时任务 | 看板 |
+|--|------|----------|------|
+| **解决什么** | 跨会话记住你是谁、做过什么 | 到点自己跑，结果发到聊天软件 | 多个档案 / 工人一起领任务 |
+| **活多久** | 跟你的 HERMES_HOME 一样久。外面后端同时只能开一个 | 写在 `jobs.json` 里，网关挂了再起来还能接着 tick | 写在共享 SQLite 里，活过重启。工人进程本身是短命的 |
+| **和主对话的关系** | **贴在主对话上**：系统提示里有一块，每轮再临时塞一段回忆 | **不进主对话**。自己开 `cron_<id>_<时间>` 会话；投递默认只发消息，不写回你正在聊的那串 | **平时看不见**。普通聊天菜单里没有 kanban 工具；工人被 dispatcher 拉起来才带工具 |
+| **配置入口** | `memory.provider`；`hermes memory setup / status / off` | `cron.*`；`hermes cron …` 给人用，`cronjob` 工具给模型用 | `kanban.*`；`hermes kanban …` 给人用；工具只给工人 / 编排档案 |
+| **家在哪** | 档案自己的 `HERMES_HOME`（内置 `MEMORY.md` / `USER.md` + 可选外置后端） | **按档案隔离**：`get_hermes_home()/cron/jobs.json` | **故意跨档案共享**：锚在 Hermes 根目录，不是当前档案的家 |
+| **谁在转** | 没有后台线程转它。主循环每轮 prefetch / 回合结束再 sync | 默认住在**网关进程**里：守护线程每 60 秒 `tick()` | 默认也住在**网关进程**里：asyncio 每 60 秒 `dispatch_once()` |
+| **红线** | 树里不再加新 provider；同时只能一个外置；cron / 子代理 `skip_memory` | 不写主会话；按档案锚路径；cron 工人禁用 `cronjob` / `clarify` / `messaging` | 普通聊天不露工具；board 是硬边界；连续失败（默认 2 次）自动 block |
+
+#### 记忆：两层，外置只能挑一个
+
+记忆其实是**两套叠在一起**，别把它们当成同一个东西：
+
+1. **内置本子**（`tools/memory_tool.py` 的 `MemoryStore`）——`MEMORY.md` + `USER.md`，默认开。走系统提示的「易变层」，不走 `MemoryManager`。
+2. **外置后端**（`MemoryProvider` ABC）——Honcho / Mem0 这类。`MemoryManager` 管它们。`memory.provider` 空着 = 只用内置。
+
+`hermes memory` 的帮助写得很直白：外置同时只能一个；内置本子一直在。
+
+**树里现成的外置**（`plugins/memory/<name>/`）：
+
+| 名字 | 一句话（来自各自 `plugin.yaml`） |
+|------|--------------------------------|
+| `honcho` | 跨会话用户建模，辩证问答 + 语义搜 |
+| `mem0` | 服务端抽事实，语义搜 + 去重 |
+| `hindsight` | 知识图谱 + 多路召回 |
+| `holographic` | 本地 SQLite + FTS5，不依赖云 |
+| `openviking` | 会话托管记忆，分层召回 |
+| `retaindb` | 云 API，要 `RETAINDB_API_KEY` |
+| `byterover` | 知识树，靠 `brv` CLI |
+| `supermemory` | 语义长期记忆 + 显式工具 |
+
+怎么选：`hermes memory setup`（curses 点一个，按它的 `get_config_schema()` 填）或直接写 `config.yaml` 的 `memory.provider: honcho`。密钥进 `.env`。`hermes memory off` 清掉外置，回到纯内置。用户自己装的后端放 `$HERMES_HOME/plugins/<name>/`，实现同一个 ABC——**不要再往仓库的 `plugins/memory/` 里加目录**。
+
+发现规则（`plugins/memory/__init__.py`）：先扫仓库自带，再扫用户目录；重名时自带赢。CLI 子命令（比如 `hermes honcho`）**只给当前激活的那一个**注册，免得帮助页挤满关掉的后端。
+
+**和循环怎么接线**（`agent/agent_init.py` → `turn_context.py` → `conversation_loop.py` → `run_agent.py`）：
+
+```text
+AIAgent.__init__
+  skip_memory? ──是──► MemoryStore = None，MemoryManager = None
+       │否
+       ▼
+  读 memory.memory_enabled / user_profile_enabled → 装 MemoryStore
+  读 memory.provider → load_memory_provider() → MemoryManager.add_provider()
+       │
+       ▼  第二家外置会被拒：Already registered
+  initialize_all(session_id, platform, agent_context="primary", user_id, …)
+
+每轮开场 turn_context
+  on_turn_start()          ← 先打个招呼
+  prefetch_all(用户这句话)  ← 同步召回，结果先搁着
+
+拼系统提示 system_prompt
+  MemoryStore 的 MEMORY.md / USER.md     → 易变层（会破缓存，所以单独一截）
+  MemoryManager.build_system_prompt()    → 外置的「静态说明书」，不是回忆正文
+
+真正问模型 conversation_loop
+  只改「这一轮用户消息」的 API 副本：
+    <memory-context> … prefetch 正文 … </memory-context>
+  会话库里那条用户消息原样不动 —— 回忆是这一枪临时贴的，不写进历史
+
+回合结束 _sync_external_memory_for_turn
+  被打断的回合直接跳过（半截话不当事实）
+  sync_all() + queue_prefetch_all() 丢到单线程后台，绝不堵「还在跑」
+```
+
+几条容易踩的：
+
+- `prefetch` 是「这一轮用」；`queue_prefetch` 是「趁现在给下一轮预热」。`system_prompt_block` 只放静态说明，别把召回塞进去——塞进去系统提示就变了，缓存废。
+- 技能斜杠会把整份 `SKILL.md` 扩进用户消息。`MemoryManager` 先剥掉脚手架，只记住你真正说的那句；光打 `/skill` 没指令，这轮不记。
+- 外置工具要过 `memory` toolset 门（`inject_memory_provider_tools`）。核心工具名（`clarify`、`delegate_task`）外置抢不走。
+- 内置 `memory` 工具写成功之后，`notify_memory_tool_write` 会镜像给外置。没真正落盘（失败、等你批准）的不镜像。
+- 子代理 `skip_memory=True`。活干完，**父**代理的 `on_delegation(task, result)` 才记一笔「我派出去了什么、回来了什么」。
+
+`skip_memory=True` 的地方（这些路径不准污染用户画像）：cron 工人、`delegate_task` 子代理、策展、后台自评。注释写得很凶：cron 的系统提示写进用户画像，会把人记歪。
+
+#### 定时任务：到点另开一间小屋
+
+三件套：
+
+| 文件 | 干什么 |
+|------|--------|
+| `cron/jobs.py` | 账本。`jobs.json`、调度解析、到期判断、跨进程锁 |
+| `cron/scheduler.py` | 干活 + 投递。`tick()` / `run_job()` / `_deliver_result()` |
+| `cron/scheduler_provider.py` | **谁来喊「该跑了」**。默认进程内 60 秒转一圈；`cron.provider` 可换成外面的（没有就回退内置，不能没人喊） |
+
+**调度格式——以 `parse_schedule()` 为准**，别背 AGENTS.md 里那句过时的 `"every monday 9am"`：
+
+| 你写 | 实际变成 |
+|------|----------|
+| `30m` / `2h` / `1d` | **一次性**，从现在起倒计时 |
+| `every 30m` / `every 2h` | 按间隔循环 |
+| `0 9 * * *` | 五段 cron（要 `croniter`） |
+| `2026-06-01T09:00:00` | 一次性，钉在那个时刻（没时区就按 Hermes 配置时区） |
+
+「每周一早上 9 点」请写成 `0 9 * * 1`。蓝图目录会把星期几编成 cron 的 dow 字段，那是另一条路，不是 `parse_schedule` 认英文句子。
+
+到期怎么补：循环任务的宽限是**周期的一半**，夹在 120 秒～2 小时。错过太久不连开几枪，快进到下一个点，但**现在仍跑一次**，免得「跑太久 → 永远跳过」。一次性任务宽限 120 秒。账本用线程锁 + `.jobs.lock` 文件锁，网关和你在终端里 `hermes cron pause` 不会互相踩。
+
+**投递默认不进主对话。** 每次开火自己开会话 `cron_<job_id>_<时间戳>`，`platform="cron"`。跑完可以往 Telegram / Discord 发一条，带着「Cronjob Response: …」头尾（`cron.wrap_response`，默认开）。那条消息**默认不写进**你正在聊的那串——角色交替不能被定时投递打断。想回得上话，开 `cron.mirror_delivery` 或单任务 `attach_to_session=true`（能开话题的平台会另开一条线程）。`deliver=local` 只存 `last_output`，谁也不发。
+
+**不是 3 分钟硬砍。** 文档和技能说明还在说「3 分钟硬中断」，代码已经改成**无活动超时**：工具还在叫、流还在出字，可以跑很久；卡住默认 600 秒（`HERMES_CRON_TIMEOUT`，`0` = 不限）才 `interrupt`。另有脚本超时 `cron.script_timeout_seconds`。真防跑飞的是这套，不是墙上的 180 秒。
+
+Cron 工人还被卸了三套工具：`cronjob`（免得它再套娃预约）、`messaging`、`clarify`（没人在旁边回答）。再叠你在 `agent.disabled_toolsets` 里写的。`skip_memory=True` 见上。
+
+**`hermes cron` 和 `cronjob` 工具是同一本账，两扇门：**
+
+| | `hermes cron` | `cronjob` 工具 |
+|--|---------------|----------------|
+| 给谁 | 人，终端里 | 模型，聊天里 |
+| 动作 | list / create / edit / pause / resume / run / remove / status / tick | create / list / update / pause / resume / remove / run |
+| 何时出现 | 一直有 | 要 `HERMES_INTERACTIVE` 或 `HERMES_GATEWAY_SESSION`（交互 / 网关会话）。cron 工人自己没有这套工具 |
+| 提示 | 人自己写清楚 | schema 写明：新会话没有当前聊天上下文，prompt 必须自洽 |
+
+人还能加 `--script` + `--no-agent`：到点只跑脚本，stdout 当消息，空输出就闭嘴（看门狗）。模型侧同样的字段叫 `no_agent` + `script`。`context_from` 能把任务 A 上次的输出垫进任务 B，但**不等**同一 tick 里的上游跑完。
+
+**和网关的关系：** 网关 `start_gateway()` 里起一条 `cron-scheduler` 守护线程，`resolve_cron_scheduler().start()`。内置实现就是每 60 秒 `tick()`，心跳写在 `cron/ticker_heartbeat`。`hermes cron status` 看的是这根心跳，不是「网关进程还在不在」——线程死了、进程还活着，以前会报假健康。`.tick.lock` 保证两台机器 / 两个进程不会同时 tick。没有网关、又想试一枪：`hermes cron tick` 或 `hermes cron run <id>`。Cron **按档案隔离**：`coder` 档案的任务在 `~/.hermes/profiles/coder/cron/jobs.json`，用那份 `.env` 和技能跑。别改成共享根目录，那是 #4707 的安全边界。
+
+创建时还会扫网关自杀命令（`cron/lifecycle_guard.py`）：prompt / 脚本里写 `hermes gateway restart` 直接拒，免得定时任务把网关打死、监督进程拉起来、会话自动续上、再约一次，10 秒一轮。
+
+#### 看板：共享板 + 短命工人
+
+三件套：
+
+| 文件 | 干什么 |
+|------|--------|
+| `hermes_cli/kanban.py` | 给人用的 `hermes kanban …` |
+| `hermes_cli/kanban_db.py` | SQLite 账本 + `dispatch_once()` |
+| `tools/kanban_tools.py` | 给模型的结构化工具（不靠终端里敲 `hermes kanban`） |
+| `plugins/kanban/` | 仪表盘前端 + 可选的 systemd 单元（dispatcher 想单独跑时用） |
+| `gateway/kanban_watchers.py` | 网关里嵌的 dispatcher 循环 |
+
+**Board 和 tenant 别混：**
+
+- **Board（板）是硬墙。** 一块板一个库、一套工作区、一串 dispatcher tick。工人环境钉死 `HERMES_KANBAN_BOARD` / `HERMES_KANBAN_DB`，看不见别的板。默认板为了兼容老安装，库文件在 `<根>/kanban.db`；后来建的板在 `<根>/kanban/boards/<slug>/`。
+- **Tenant（租户）是软标签。** 同一块板上的命名空间，派工时写成 `HERMES_TENANT`。列表可以按租户滤，但挡不住你拿着库文件乱翻。适合「一支工人队伍服务好几家客户」，工作区路径和记忆键再自己隔。
+
+和 cron 相反：看板**故意跨档案共享**。锚在 Hermes 根（通常 `~/.hermes`），不是当前档案的 `HERMES_HOME`。`hermes -p coder` 和 dispatcher 领的是同一块板——这就是多档案协作的本意。每个档案再锚一次，板会按档案裂开，工人对不上。
+
+**Dispatcher 一圈干什么**（`dispatch_once`，默认 60 秒，`kanban.dispatch_in_gateway: true`）：
+
+1. 收回过期 / 没心跳 / 进程已死的 running
+2. 父任务都做完的，todo → ready
+3. 有指派人的 ready，CAS 抢锁，然后 `hermes -p <assignee> chat -q "work kanban task <id>"`
+4. 连续非成功（拉不起来、超时、崩了）数到 `kanban.failure_limit`（默认 **2**）→ 自动 `blocked`，等人来看。换指派人会清零。额度墙 / 鉴权类错误会更快挡住，避免每个 tick 撞一次。
+
+工人环境里会带：`HERMES_KANBAN_TASK`、`HERMES_KANBAN_RUN_ID`、`HERMES_KANBAN_CLAIM_LOCK`、`HERMES_KANBAN_BOARD`、`HERMES_HOME`（指派人的家）、可选 `HERMES_TENANT`。工具跑在**代理的 Python 进程**里，所以 Docker / SSH 后端里没有 `hermes` 命令、也没挂上库，照样能 `kanban_complete`。
+
+**为什么普通聊天看不到 kanban 工具：**
+
+名字其实写在 `_HERMES_CORE_TOOLS` 里，但每个工具挂了 `check_fn`：
+
+- 生命周期工具（`kanban_show` / `complete` / `block` / `heartbeat` / `comment` / `create` / `link`）：`HERMES_KANBAN_TASK` 有值，**或** 当前档案的 `toolsets` 里显式写了 `kanban`
+- 编排工具（`kanban_list` / `kanban_unblock`）：档案开了 `kanban`，**并且** 不是工人（工人不准枚举整块板、不准给别人解锁）
+
+所以你日常 `hermes chat`：schema 里零条 kanban。人用 CLI、仪表盘、`/kanban`。模型只有被 dispatcher 拉去干活、或你把某个档案配成编排器时才看得到。这是省每一个 API 请求的工具税，不是漏做。
+
+#### 和委派、和彼此：谁活过今晚
+
+```text
+delegate_task (background=true)
+  这一轮里 fork，进程内队列
+  子代理 skip_memory
+  网关一重启 → 没了
+  要跨重启：cron 或 terminal(background=True, notify_on_complete=True)
+
+cron
+  到点拉起一个短命 AIAgent
+  自己的会话，skip_memory
+  jobs.json 活过重启；这一枪的进程不活过重启
+  一人做事，按钟点
+
+kanban
+  板上的任务活过重启
+  工人是另起的 `hermes -p …` 进程，干完就走
+  多人 / 多档案抢活，按状态机，不按钟点
+```
+
+选的时候可以这么想：只想「过一会儿提醒我」→ cron。想「coder 档案改代码、reviewer 档案看 diff」→ 看板。只想「这一轮平行拆三件事」→ `delegate_task`。想「下次还记得我姓什么」→ 记忆，别写进 cron 会话。
 
 ---
 
