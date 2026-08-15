@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hermes 技能与策展走读</title>
+  <style>
+    :root { --bg:#07070d; --bg-2:#101018; --bg-3:#181822; --line:rgba(255,215,0,.2); --gold:#ffd700; --ink:#f4f1e4; --muted:#b8b3a0; --dim:#7d7868; --danger:#e06c75; --radius:16px; }
+    * { box-sizing:border-box; } html { scroll-behavior:smooth; }
+    body { margin:0; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; background:radial-gradient(900px 480px at 80% 0%,rgba(255,215,0,.08),transparent 50%),var(--bg); color:var(--ink); line-height:1.7; }
+    a { color:var(--gold); text-decoration:none; } a:hover { text-decoration:underline; }
+    .app { display:grid; grid-template-columns:240px 1fr; min-height:100vh; }
+    nav { position:sticky; top:0; height:100vh; overflow:auto; padding:28px 16px; border-right:1px solid var(--line); background:rgba(7,7,13,.92); }
+    nav .brand { font-weight:700; color:var(--gold); } nav .sub { color:var(--dim); font-size:12px; margin:4px 0 16px; }
+    nav a { display:block; color:var(--muted); padding:6px 10px; border-radius:8px; font-size:13px; }
+    nav a:hover, nav a.active { background:rgba(255,215,0,.08); color:var(--gold); text-decoration:none; }
+    main { padding:40px 48px 80px; max-width:1100px; }
+    h1 { font-size:34px; margin:0 0 10px; } h2 { font-size:24px; margin:44px 0 12px; }
+    .lead { font-size:18px; color:var(--muted); }
+    .chip { border:1px solid var(--line); background:var(--bg-2); color:var(--muted); border-radius:999px; padding:4px 10px; font-size:12px; margin-right:6px; }
+    .mod { background:var(--bg-3); border:1px solid var(--line); border-radius:var(--radius); padding:16px; }
+    .grid { display:grid; gap:12px; } .cols-2 { grid-template-columns:1fr 1fr; }
+    table { width:100%; border-collapse:collapse; font-size:14px; } th,td { border-bottom:1px solid var(--line); text-align:left; padding:8px 10px; vertical-align:top; } th { color:var(--gold); }
+    code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.92em; }
+    .note,.warn { padding:10px 14px; border-radius:0 10px 10px 0; color:var(--muted); margin:14px 0; }
+    .note { border-left:3px solid var(--gold); background:rgba(255,215,0,.06); }
+    .warn { border-left:3px solid var(--danger); background:rgba(224,108,117,.08); }
+    .svg-wrap { overflow-x:auto; background:#0c0c14; border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin:16px 0 6px; }
+    .svg-wrap svg { display:block; width:100%; height:auto; } .svg-cap { color:var(--dim); font-size:13px; margin:0 0 22px; }
+    footer { color:var(--dim); font-size:13px; margin-top:48px; }
+    @media (max-width:960px) { .app{grid-template-columns:1fr;} nav{position:relative;height:auto;} main{padding:22px 16px;} .cols-2{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<div class="app">
+<nav>
+  <div class="brand">技能 + 策展</div>
+  <div class="sub">往外长 · 第 2 块</div>
+  <a href="#where">三类货源</a>
+  <a href="#load">目录和全文</a>
+  <a href="#curator">策展</a>
+  <a href="#write">怎么写</a>
+</nav>
+<main>
+  <h1 id="where">说明书，不是新工具</h1>
+  <p class="lead">系统提示里只挂一句目录。全文靠斜杠或 skill_view 再读。仓库里那两份只是货架，脑子在 ~/.hermes/skills/。</p>
+  <p><span class="chip">文字版 skills-walkthrough-zh.md</span></p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 180" role="img">
+      <rect x="20" y="30" width="220" height="110" rx="14" fill="#3b2d12" stroke="#ffd700"/><text x="78" y="78" fill="#fff" font-size="15">skills/ 捆绑</text><text x="48" y="108" fill="#f3e2a8" font-size="12">安装时拷进脑子</text>
+      <rect x="260" y="30" width="230" height="110" rx="14" fill="#3b2d12" stroke="#ffd700"/><text x="288" y="78" fill="#fff" font-size="15">optional-skills/</text><text x="278" y="108" fill="#f3e2a8" font-size="12">要 install 才进来</text>
+      <rect x="510" y="30" width="230" height="110" rx="14" fill="#6b4e12" stroke="#ffd700"/><text x="548" y="78" fill="#fff" font-size="15">~/.hermes/skills</text><text x="548" y="108" fill="#f3e2a8" font-size="12">运行时唯一真相</text>
+      <rect x="760" y="30" width="220" height="110" rx="14" fill="#3b2d12" stroke="#ffd700"/><text x="820" y="78" fill="#fff" font-size="15">Hub / 外挂</text><text x="788" y="108" fill="#f3e2a8" font-size="12">装完才进；策展不管外挂</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 1 · optional-skills 躺在仓库里零占用。改过的捆绑不会被更新踩掉。</p>
+
+  <h2 id="load">目录短，全文另取</h2>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 190" role="img">
+      <rect x="20" y="30" width="300" height="120" rx="14" fill="#6b4e12" stroke="#ffd700"/>
+      <text x="90" y="78" fill="#fff" font-size="16">系统提示目录</text>
+      <text x="58" y="112" fill="#f3e2a8" font-size="13">名字 + 最多 60 个字</text>
+      <rect x="350" y="30" width="300" height="120" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+      <text x="410" y="78" fill="#fff" font-size="16">/技能名 请求</text>
+      <text x="378" y="112" fill="#c5e4f2" font-size="13">全文当成这一轮用户消息</text>
+      <rect x="680" y="30" width="300" height="120" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+      <text x="750" y="78" fill="#fff" font-size="16">skill_view</text>
+      <text x="718" y="112" fill="#c5e4f2" font-size="13">一次读完整份，没有分页</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 2 · 斜杠不改系统提示，所以缓存还在。--now 才会立刻失效目录缓存。</p>
+
+  <h2 id="curator">策展只收拾代理自己堆的</h2>
+  <div class="grid cols-2">
+    <div class="mod"><h3>谁会被管</h3><p>不是捆绑、不是 hub，并且打了 created_by: agent。你当面让它新建的不管。</p></div>
+    <div class="mod"><h3>最大杀伤是归档</h3><p>闲了搬到 .archive/，还能 restore。真删只发生在你当面授意。</p></div>
+  </div>
+  <p class="note">唯一死保的捆绑技能是 plan。其它捆绑默认也可能被闲置归档。</p>
+
+  <h2 id="write">怎么写</h2>
+  <p>描述一句、不超过 60 个字、句号结尾。正文用 Hermes 工具名。丢进 <code>~/.hermes/skills/名字/SKILL.md</code> 即可。</p>
+  <div class="warn">禁止分页。别改系统提示来激活技能。现有捆绑经常超 60 字——新技能别学，目录里只会剩下前 57 个字。</div>
+  <footer>
+    <a href="./plugins-walkthrough-zh.html">← 插件</a>
+    · <a href="./collab-walkthrough-zh.html">记忆 / 定时 / 看板 →</a>
+    · <a href="./architecture-walkthrough-zh.html">总览</a>
+    · <a href="./skills-walkthrough-zh.md">文字版</a>
+  </footer>
+</main>
+</div>
+<script>
+const links=[...document.querySelectorAll("nav a")];
+const secs=links.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const io=new IntersectionObserver(es=>{const v=es.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0]; if(!v)return; links.forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+v.target.id));},{rootMargin:"-20% 0px -70% 0px",threshold:[0,.25,.6]});
+secs.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>

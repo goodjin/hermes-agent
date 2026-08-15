@@ -314,6 +314,8 @@ Hermes 是 Nous Research 做的个人 AI 代理。同一套大脑可以挂在终
 
 **红线：** 插件不准改核心文件。树里也不再收「别人家的产品」插件（可观测 SaaS、付费对接等）——自己发独立仓库，装到 `~/.hermes/plugins/`。记忆 / 模型厂商走各自发现路径，别硬塞进总管理器。
 
+更细的走读：[`plugins-walkthrough-zh.md`](./plugins-walkthrough-zh.md) · [网页](./plugins-walkthrough-zh.html)。
+
 ---
 
 ### 5.2 技能 + 策展
@@ -334,6 +336,8 @@ Hermes 是 Nous Research 做的个人 AI 代理。同一套大脑可以挂在终
 - 正文里点名的工具必须是 Hermes 原生工具或技能声明的 MCP。
 - Curator 只动 `created_by: agent` 的技能；最多归档；钉住的不动。
 - 技能类工具禁止 `offset` / `limit` 分页——模型会只读第一页。
+
+更细的走读：[`skills-walkthrough-zh.md`](./skills-walkthrough-zh.md) · [网页](./skills-walkthrough-zh.html)。
 
 ---
 
@@ -530,6 +534,8 @@ kanban
 
 选的时候可以这么想：只想「过一会儿提醒我」→ cron。想「coder 档案改代码、reviewer 档案看 diff」→ 看板。只想「这一轮平行拆三件事」→ `delegate_task`。想「下次还记得我姓什么」→ 记忆，别写进 cron 会话。
 
+更细的走读：[`collab-walkthrough-zh.md`](./collab-walkthrough-zh.md) · [网页](./collab-walkthrough-zh.html)。
+
 ---
 
 ## 6. 第四层：底座
@@ -640,7 +646,10 @@ kanban
 3. [大脑循环](./brain-walkthrough-zh.md)
 4. [工具系统](./tools-walkthrough-zh.md)
 5. [怎么加新平台](./add-platform-walkthrough-zh.md)
-6. 跑测试：`scripts/run_tests.sh tests/<相关目录>/ -q`
+6. [插件系统](./plugins-walkthrough-zh.md)
+7. [技能 + 策展](./skills-walkthrough-zh.md)
+8. [记忆 / 定时 / 看板](./collab-walkthrough-zh.md)
+9. 跑测试：`scripts/run_tests.sh tests/<相关目录>/ -q`
 
 ---
 

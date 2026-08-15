@@ -449,7 +449,7 @@
         <div class="mod"><h4>自己扫、总管理器跳过</h4><p>记忆后端、模型厂商、上下文引擎各走各的发现路径，避免双重注册。</p></div>
         <div class="mod"><h4>新渠道 / 新后端</h4><p>消息平台、搜图、搜网页、浏览器走插件。别人家的 SaaS 不要再往这个仓库的 plugins/ 里塞。</p></div>
       </div>
-      <p class="note">发现时机绑在 <code>import model_tools</code> 上。只读插件状态却没 import 过的路径，要自己再发现一次。</p>
+      <p class="note">发现时机绑在 <code>import model_tools</code> 上。只读插件状态却没 import 过的路径，要自己再发现一次。更细的走读见 <a href="./plugins-walkthrough-zh.html">插件专页</a>。</p>
 
       <h2 id="skills">10. 技能 + 策展</h2>
       <p><span class="tag ext">扩展</span> 技能是给模型看的说明书，不是新工具。斜杠命令当成用户消息塞进去，不改系统提示，缓存还在。</p>
@@ -457,7 +457,7 @@
         <div class="mod"><h4>skills/ · 默认能用</h4><p>大约 72 个。常用：github、creative、productivity、software-development。</p></div>
         <div class="mod"><h4>optional-skills/ · 默认不启用</h4><p>大约 101 个。重依赖、小众。用 hermes skills install official/… 再装。</p></div>
       </div>
-      <p class="warn">描述不超过 60 个字、一句、句号结尾。策展只收拾代理自己写的技能，过期归档不删除。钉住的不动。技能类工具禁止分页，模型会只读第一页。</p>
+      <p class="warn">描述不超过 60 个字、一句、句号结尾。策展只收拾代理自己写的技能，过期归档不删除。钉住的不动。技能类工具禁止分页，模型会只读第一页。更细的走读见 <a href="./skills-walkthrough-zh.html">技能专页</a>。</p>
 
       <h2 id="collab">11. 记忆 / 定时任务 / 看板</h2>
       <p><span class="tag ext">扩展</span> 三套协作手脚，寿命不一样，别混着用。</p>
@@ -499,7 +499,7 @@
         </table>
       </div>
       <p class="note">调度格式以 <code>parse_schedule()</code> 为准：<code>30m</code> 是一次性，<code>every 30m</code> 才循环，五段 cron，或 ISO 时间。文档里的 <code>every monday 9am</code> 解析器不认，请写成 <code>0 9 * * 1</code>。</p>
-      <p class="warn">记忆是两层：内置 MEMORY.md / USER.md 一直在；外置（honcho、mem0、hindsight、holographic、openviking、retaindb、byterover、supermemory）用 <code>memory.provider</code> 只挑一个。新后端独立仓库，别往 <code>plugins/memory/</code> 里加目录。</p>
+      <p class="warn">记忆是两层：内置 MEMORY.md / USER.md 一直在；外置（honcho、mem0、hindsight、holographic、openviking、retaindb、byterover、supermemory）用 <code>memory.provider</code> 只挑一个。新后端独立仓库，别往 <code>plugins/memory/</code> 里加目录。更细的走读见 <a href="./collab-walkthrough-zh.html">协作专页</a>。</p>
 
       <h2 id="config">12. 配置 / 档案 / 会话 / 测试</h2>
       <p><span class="tag base">底座</span> 行为进 <code>config.yaml</code>，密钥进 <code>.env</code>。档案是一整套独立的家，路径一律走 <code>get_hermes_home()</code>，不要写死 <code>~/.hermes</code>。</p>
@@ -577,9 +577,9 @@
           <h3 style="margin-top:0">建议顺序</h3>
           <ol>
             <li>这篇走读 + 官方 Architecture</li>
+            <li><a href="./gateway-walkthrough-zh.html">网关</a> → <a href="./brain-walkthrough-zh.html">大脑</a> → <a href="./tools-walkthrough-zh.html">工具</a> → <a href="./add-platform-walkthrough-zh.html">加平台</a></li>
+            <li><a href="./plugins-walkthrough-zh.html">插件</a> → <a href="./skills-walkthrough-zh.html">技能</a> → <a href="./collab-walkthrough-zh.html">记忆 / 定时 / 看板</a></li>
             <li><code>conversation_loop.py</code> 的 <code>run_conversation</code></li>
-            <li><code>registry.py</code> → <code>get_tool_definitions</code> → <code>handle_function_call</code></li>
-            <li>按你要改的脸选一条入口</li>
             <li>加能力：先写技能或用户目录插件</li>
             <li>测试用 <code>scripts/run_tests.sh</code></li>
           </ol>

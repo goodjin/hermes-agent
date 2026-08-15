@@ -2,7 +2,7 @@
 
 > **对照：** `gateway/platforms/ADDING_A_PLATFORM.md`、`plugins/platforms/irc/`、`plugins/platforms/telegram/`  
 > **配套网页：** [`add-platform-walkthrough-zh.html`](./add-platform-walkthrough-zh.html)  
-> **上一篇：** [工具](./tools-walkthrough-zh.md) · **总览：** [模块走读](./architecture-walkthrough-zh.md)
+> **上一篇：** [工具](./tools-walkthrough-zh.md) · **下一篇：** [插件](./plugins-walkthrough-zh.md) · **总览：** [模块走读](./architecture-walkthrough-zh.md)
 
 **走插件，不要往 `gateway/platforms/` 里塞新文件。** 内置路径要改十多处，漏一项就会半残：能连上但定时任务发不出去，或状态页看不见。
 
