@@ -611,7 +611,7 @@
     </main>
   </div>
   <script>
-    const links = [...document.querySelectorAll("nav a")];
+    const links = [...document.querySelectorAll("nav a")].filter(a => (a.getAttribute("href") || "").startsWith("#"));
     const secs = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
     const io = new IntersectionObserver((entries) => {
       const vis = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
