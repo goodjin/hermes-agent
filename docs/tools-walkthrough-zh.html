@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hermes 工具系统走读</title>
+  <style>
+    :root { --bg:#07070d; --bg-2:#101018; --bg-3:#181822; --line:rgba(240,178,122,.25); --gold:#ffd700; --ink:#f4f1e4; --muted:#b8b3a0; --dim:#7d7868; --danger:#e06c75; --radius:16px; }
+    * { box-sizing:border-box; } html { scroll-behavior:smooth; }
+    body { margin:0; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; background:radial-gradient(900px 480px at 90% -10%,rgba(217,120,58,.14),transparent 50%),var(--bg); color:var(--ink); line-height:1.7; }
+    a { color:#f0b27a; text-decoration:none; } a:hover { text-decoration:underline; }
+    .app { display:grid; grid-template-columns:240px 1fr; min-height:100vh; }
+    nav { position:sticky; top:0; height:100vh; overflow:auto; padding:28px 16px; border-right:1px solid var(--line); background:rgba(7,7,13,.92); }
+    nav .brand { font-weight:700; color:#f0b27a; } nav .sub { color:var(--dim); font-size:12px; margin:4px 0 16px; }
+    nav a { display:block; color:var(--muted); padding:6px 10px; border-radius:8px; font-size:13px; }
+    nav a:hover, nav a.active { background:rgba(240,178,122,.1); color:#f0b27a; text-decoration:none; }
+    main { padding:40px 48px 80px; max-width:1100px; }
+    h1 { font-size:36px; margin:0 0 10px; } h2 { font-size:24px; margin:48px 0 12px; }
+    .lead { font-size:18px; color:var(--muted); }
+    .chip { border:1px solid var(--line); background:var(--bg-2); color:var(--muted); border-radius:999px; padding:4px 10px; font-size:12px; margin-right:6px; }
+    .mod { background:var(--bg-3); border:1px solid var(--line); border-radius:var(--radius); padding:16px; }
+    .grid { display:grid; gap:12px; } .cols-2 { grid-template-columns:1fr 1fr; }
+    table { width:100%; border-collapse:collapse; font-size:14px; } th,td { border-bottom:1px solid var(--line); text-align:left; padding:8px 10px; vertical-align:top; } th { color:#f0b27a; }
+    code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.92em; }
+    .note,.warn { padding:10px 14px; border-radius:0 10px 10px 0; color:var(--muted); margin:14px 0; }
+    .note { border-left:3px solid #f0b27a; background:rgba(240,178,122,.08); }
+    .warn { border-left:3px solid var(--danger); background:rgba(224,108,117,.08); }
+    .svg-wrap { overflow-x:auto; background:#0c0c14; border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin:16px 0 6px; }
+    .svg-wrap svg { display:block; width:100%; height:auto; } .svg-cap { color:var(--dim); font-size:13px; margin:0 0 22px; }
+    footer { color:var(--dim); font-size:13px; margin-top:48px; }
+    @media (max-width:960px) { .app{grid-template-columns:1fr;} nav{position:relative;height:auto;} main{padding:22px 16px;} .cols-2{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<div class="app">
+<nav>
+  <div class="brand">工具系统</div>
+  <div class="sub">按顺序第 2 块</div>
+  <a href="#three">三步走</a>
+  <a href="#run">点了之后</a>
+  <a href="#term">终端后端</a>
+  <a href="#approve">审批</a>
+  <a href="#add">该不该加</a>
+</nav>
+<main>
+  <h1 id="three">注册了还要编组，模型才看得到</h1>
+  <p class="lead">大脑决定说什么。工具决定菜单上有什么、命令跑在哪。三步少一步等于没暴露。</p>
+  <p><span class="chip">文字版 tools-walkthrough-zh.md</span></p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 230" role="img">
+      <rect x="20" y="40" width="220" height="90" rx="14" fill="#5a3216" stroke="#f0b27a"/><text x="88" y="80" fill="#fff" font-size="16">1 注册</text><text x="48" y="108" fill="#f5d0b0" font-size="12">顶层 registry.register</text>
+      <rect x="270" y="40" width="220" height="90" rx="14" fill="#5a3216" stroke="#f0b27a"/><text x="338" y="80" fill="#fff" font-size="16">2 编组</text><text x="300" y="108" fill="#f5d0b0" font-size="12">名字写进 toolsets.py</text>
+      <rect x="520" y="40" width="220" height="90" rx="14" fill="#5a3216" stroke="#f0b27a"/><text x="588" y="80" fill="#fff" font-size="16">3 暴露</text><text x="548" y="108" fill="#f5d0b0" font-size="12">check_fn 不过就藏</text>
+      <rect x="770" y="40" width="210" height="90" rx="14" fill="#6b4e12" stroke="#ffd700"/><text x="818" y="80" fill="#fff" font-size="16">冻进会话</text><text x="792" y="108" fill="#f3e2a8" font-size="12">整场不再换清单</text>
+      <path d="M240 85 H270 M490 85 H520 M740 85 H770" stroke="#f0b27a" stroke-width="2"/>
+      <text x="20" y="170" fill="#b8b3a0" font-size="13">requires_env 只给界面看「缺哪个密钥」。真正让工具消失的是 check_fn（30 秒缓存 + 60 秒失败宽限）。</text>
+      <text x="20" y="200" fill="#b8b3a0" font-size="13">用户开关现码是 platform_toolsets，不是旧文档的 tools.&lt;platform&gt;.enabled。</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 1 · Webhook 默认是缩小包，防注入打本机。在核心列表里 ≠ 每次都带上。</p>
+
+  <h2 id="run">模型点了工具名之后</h2>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 200" role="img">
+      <rect x="20" y="36" width="180" height="60" rx="10" fill="#5a3216" stroke="#f0b27a"/><text x="58" y="72" fill="#fff" font-size="13">并行或串行</text>
+      <rect x="230" y="36" width="180" height="60" rx="10" fill="#5a3216" stroke="#f0b27a"/><text x="278" y="72" fill="#fff" font-size="13">invoke_tool</text>
+      <rect x="440" y="36" width="250" height="60" rx="10" fill="#6b4e12" stroke="#ffd700"/><text x="468" y="72" fill="#fff" font-size="13">大脑专属？用身上的仓库</text>
+      <rect x="720" y="36" width="260" height="60" rx="10" fill="#5a3216" stroke="#f0b27a"/><text x="748" y="72" fill="#fff" font-size="13">否则 registry.dispatch</text>
+      <path d="M200 66 H230 M410 66 H440 M690 66 H720" stroke="#f0b27a" stroke-width="2"/>
+      <text x="20" y="130" fill="#fff" font-size="14">提问 / 终端 / 委派 / 写同一文件 → 串行。只读或路径不重叠 → 并行。结果按原始顺序塞回。</text>
+      <text x="20" y="162" fill="#e06c75" font-size="13">待办、记忆、会话搜索、委派不能走普通分发。绕过 invoke_tool，回调可能是空的。</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 2 · 处理器必须返回 JSON 字符串。错误用 {"error": "..."}，不要把 traceback 甩给模型。</p>
+
+  <h2 id="term">终端：每次新开一份 bash</h2>
+  <div class="grid cols-2">
+    <div class="mod"><h3>六个后厨</h3><p>本机、Docker、SSH、Singularity、Modal、Daytona。配置写 yaml，代码读桥过去的环境变量。</p></div>
+    <div class="mod"><h3>持久的是快照</h3><p>不是长活交互壳。cd / export 靠快照和下次 source。文件工具和终端共用探活。</p></div>
+  </div>
+
+  <h2 id="approve">危险命令</h2>
+  <p>隔离容器可跳过，绑了宿主机目录的 Docker 不跳。硬禁（格式化、rm -rf /）yolo 也过不了。网关里大脑线程卡住等，<code>/approve</code> 必须过两道闸。沉默 ≠ 同意。</p>
+
+  <h2 id="add">该不该加核心工具</h2>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 140" role="img">
+      <rect x="15" y="30" width="150" height="70" rx="10" fill="#2d4a24" stroke="#b6d7a8"/><text x="48" y="72" fill="#fff" font-size="13">技能说明书</text>
+      <rect x="180" y="30" width="150" height="70" rx="10" fill="#2d4a24" stroke="#b6d7a8"/><text x="214" y="72" fill="#fff" font-size="13">CLI + 技能</text>
+      <rect x="345" y="30" width="150" height="70" rx="10" fill="#2d4a24" stroke="#b6d7a8"/><text x="378" y="72" fill="#fff" font-size="13">门控工具</text>
+      <rect x="510" y="30" width="150" height="70" rx="10" fill="#2d4a24" stroke="#b6d7a8"/><text x="558" y="72" fill="#fff" font-size="13">插件</text>
+      <rect x="675" y="30" width="140" height="70" rx="10" fill="#2d4a24" stroke="#b6d7a8"/><text x="720" y="72" fill="#fff" font-size="13">MCP</text>
+      <rect x="830" y="30" width="150" height="70" rx="10" fill="#5a1e24" stroke="#e06c75"/><text x="858" y="72" fill="#fff" font-size="13">新核心工具</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 3 · 越往右越贵。核心工具会出现在每一次 API 的菜单里。</p>
+  <div class="warn">说明书里别点名其它组的工具。交叉提示要在拼清单时动态补。教学类工具不要加分页。</div>
+  <footer>
+    <a href="./brain-walkthrough-zh.html">← 大脑</a>
+    · <a href="./add-platform-walkthrough-zh.html">加平台 →</a>
+    · <a href="./walkthrough-index-zh.html">索引</a>
+    · <a href="./tools-walkthrough-zh.md">文字版</a>
+  </footer>
+</main>
+</div>
+<script>
+const links=[...document.querySelectorAll("nav a")];
+const secs=links.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const io=new IntersectionObserver(es=>{const v=es.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0]; if(!v)return; links.forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+v.target.id));},{rootMargin:"-20% 0px -70% 0px",threshold:[0,.25,.6]});
+secs.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>

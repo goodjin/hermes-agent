@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>怎么给 Hermes 加一个新聊天平台</title>
+  <style>
+    :root { --bg:#07070d; --bg-2:#101018; --bg-3:#181822; --line:rgba(126,200,227,.22); --gold:#ffd700; --ink:#f4f1e4; --muted:#b8b3a0; --dim:#7d7868; --danger:#e06c75; --ok:#7dcea0; --radius:16px; }
+    * { box-sizing:border-box; } html { scroll-behavior:smooth; }
+    body { margin:0; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; background:radial-gradient(900px 480px at 0% 0%,rgba(61,126,166,.16),transparent 50%),var(--bg); color:var(--ink); line-height:1.7; }
+    a { color:#7ec8e3; text-decoration:none; } a:hover { text-decoration:underline; }
+    .app { display:grid; grid-template-columns:240px 1fr; min-height:100vh; }
+    nav { position:sticky; top:0; height:100vh; overflow:auto; padding:28px 16px; border-right:1px solid var(--line); background:rgba(7,7,13,.92); }
+    nav .brand { font-weight:700; color:#7ec8e3; } nav .sub { color:var(--dim); font-size:12px; margin:4px 0 16px; }
+    nav a { display:block; color:var(--muted); padding:6px 10px; border-radius:8px; font-size:13px; }
+    nav a:hover, nav a.active { background:rgba(126,200,227,.1); color:#7ec8e3; text-decoration:none; }
+    main { padding:40px 48px 80px; max-width:1100px; }
+    h1 { font-size:34px; margin:0 0 10px; } h2 { font-size:24px; margin:48px 0 12px; }
+    .lead { font-size:18px; color:var(--muted); }
+    .chip { border:1px solid var(--line); background:var(--bg-2); color:var(--muted); border-radius:999px; padding:4px 10px; font-size:12px; margin-right:6px; }
+    .mod { background:var(--bg-3); border:1px solid var(--line); border-radius:var(--radius); padding:16px; }
+    .grid { display:grid; gap:12px; } .cols-2 { grid-template-columns:1fr 1fr; }
+    table { width:100%; border-collapse:collapse; font-size:14px; } th,td { border-bottom:1px solid var(--line); text-align:left; padding:8px 10px; vertical-align:top; } th { color:#7ec8e3; }
+    code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.92em; }
+    .note,.warn { padding:10px 14px; border-radius:0 10px 10px 0; color:var(--muted); margin:14px 0; }
+    .note { border-left:3px solid #7ec8e3; background:rgba(126,200,227,.08); }
+    .warn { border-left:3px solid var(--danger); background:rgba(224,108,117,.08); }
+    .svg-wrap { overflow-x:auto; background:#0c0c14; border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin:16px 0 6px; }
+    .svg-wrap svg { display:block; width:100%; height:auto; } .svg-cap { color:var(--dim); font-size:13px; margin:0 0 22px; }
+    footer { color:var(--dim); font-size:13px; margin-top:48px; }
+    ol.steps { padding-left:1.2em; } ol.steps li { margin:8px 0; }
+    @media (max-width:960px) { .app{grid-template-columns:1fr;} nav{position:relative;height:auto;} main{padding:22px 16px;} .cols-2{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<div class="app">
+<nav>
+  <div class="brand">加新平台</div>
+  <div class="sub">按顺序第 3 块</div>
+  <a href="#why">为什么走插件</a>
+  <a href="#steps">最小步骤</a>
+  <a href="#fields">必填字段</a>
+  <a href="#hooks">家 / 定时 / 锁</a>
+  <a href="#pits">坑和清单</a>
+</nav>
+<main>
+  <h1 id="why">走插件，别往核心里塞</h1>
+  <p class="lead">写一个目录、一份说明、一个适配器，再登记上去。网关创建、鉴权、定时投递、状态页都会自动接上。往核心 if 链里加，要改十多处，漏一项就半残。</p>
+  <p><span class="chip">文字版 add-platform-walkthrough-zh.md</span><span class="chip">抄 irc 最小、telegram 完整</span></p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 180" role="img">
+      <rect x="20" y="30" width="300" height="120" rx="14" fill="#2d4a24" stroke="#b6d7a8"/>
+      <text x="90" y="80" fill="#fff" font-size="16" font-weight="700">插件路径</text>
+      <text x="48" y="112" fill="#d9f2cf" font-size="13">只改你自己的目录</text>
+      <rect x="360" y="30" width="300" height="120" rx="14" fill="#5a1e24" stroke="#e06c75"/>
+      <text x="420" y="80" fill="#fff" font-size="16" font-weight="700">核心 if 链</text>
+      <text x="388" y="112" fill="#f5c6cb" font-size="13">enum / run / cron / setup…</text>
+      <rect x="700" y="30" width="280" height="120" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+      <text x="760" y="80" fill="#fff" font-size="16" font-weight="700">创建顺序</text>
+      <text x="728" y="112" fill="#c5e4f2" font-size="13">先查注册表，再 if/elif</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 1 · 不用改核心 Platform 枚举。注册表会给插件名造一个伪成员。</p>
+
+  <h2 id="steps">最小步骤</h2>
+  <ol class="steps">
+    <li>名字和目录一致，例如 <code>myplat</code></li>
+    <li><code>plugin.yaml</code> 写 <code>kind: platform</code>，name 用 <code>myplat-platform</code></li>
+    <li><code>__init__.py</code> 只导出 <code>register</code></li>
+    <li>适配器实现 connect / disconnect / send / get_chat_info</li>
+    <li>入站三步：<code>build_source</code> → 信封 → <code>handle_message</code></li>
+    <li><code>ctx.register_platform(...)</code></li>
+    <li>用户插件还要 <code>hermes plugins enable</code></li>
+    <li><code>hermes gateway setup</code> 后对机器人说一句话</li>
+  </ol>
+  <p class="note">过滤自己发出的回声。connect 失败也要释放锁。send_typing 不是必做。</p>
+
+  <h2 id="fields">信封上必须填对</h2>
+  <div class="grid cols-2">
+    <div class="mod"><h3>chat_id</h3><p>回信目标。私聊没这个，所有人挤进同一段对话。</p></div>
+    <div class="mod"><h3>user_id</h3><p>鉴权 + 群里按人分。必须稳定，别用会改的昵称。</p></div>
+    <div class="mod"><h3>chat_type</h3><p>dm / group / channel。决定隔离规则。</p></div>
+    <div class="mod"><h3>thread_id</h3><p>有话题就填。不要自己拼窗口键。</p></div>
+  </div>
+
+  <h2 id="hooks">家、定时任务、锁</h2>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 180" role="img">
+      <rect x="20" y="30" width="230" height="120" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+      <text x="80" y="80" fill="#fff" font-size="15">白名单 env</text>
+      <text x="48" y="112" fill="#c5e4f2" font-size="12">默认拒绝</text>
+      <rect x="270" y="30" width="230" height="120" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+      <text x="310" y="80" fill="#fff" font-size="15">播种 + 家频道</text>
+      <text x="292" y="112" fill="#c5e4f2" font-size="12">只写 .env 也能被看见</text>
+      <rect x="520" y="30" width="230" height="120" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+      <text x="548" y="80" fill="#fff" font-size="15">定时两个钩子</text>
+      <text x="540" y="112" fill="#c5e4f2" font-size="12">缺独立发送就半残</text>
+      <rect x="770" y="30" width="210" height="120" rx="14" fill="#1d4e6b" stroke="#7ec8e3"/>
+      <text x="820" y="80" fill="#fff" font-size="15">token lock</text>
+      <text x="792" y="112" fill="#c5e4f2" font-size="12">抄 Telegram 那套</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 2 · 不要抄 IRC 把锁的返回值当纯布尔。按钮点击直接调 resolver，不要当成普通聊天。</p>
+
+  <h2 id="pits">坑和对照清单</h2>
+  <div class="warn">
+    两道闸都要旁路，否则审批死锁。会话变量是任务本地的。不要手写 session_key。测试用 load_plugin_adapter，不要 sys.path 再 from adapter import。
+  </div>
+  <p>做完应能勾：四个必做方法、入站三步、鉴权 env、播种+家、定时两个钩子、锁、测试用共享加载器、<strong>没改</strong> run.py / 核心 enum / cron / toolsets。</p>
+  <footer>
+    <a href="./tools-walkthrough-zh.html">← 工具</a>
+    · <a href="./plugins-walkthrough-zh.html">插件 →</a>
+    · <a href="./walkthrough-index-zh.html">索引</a>
+    · <a href="./architecture-walkthrough-zh.html">总览</a>
+    · <a href="./add-platform-walkthrough-zh.md">文字版</a>
+  </footer>
+</main>
+</div>
+<script>
+const links=[...document.querySelectorAll("nav a")];
+const secs=links.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const io=new IntersectionObserver(es=>{const v=es.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0]; if(!v)return; links.forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+v.target.id));},{rootMargin:"-20% 0px -70% 0px",threshold:[0,.25,.6]});
+secs.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>

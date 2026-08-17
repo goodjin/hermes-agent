@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hermes TUI 与网页聊天走读</title>
+  <style>
+    :root { --bg:#07070d; --bg-2:#101018; --bg-3:#181822; --line:rgba(126,200,227,.22); --gold:#ffd700; --ink:#f4f1e4; --muted:#b8b3a0; --dim:#7d7868; --danger:#e06c75; --radius:16px; }
+    * { box-sizing:border-box; } html { scroll-behavior:smooth; }
+    body { margin:0; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; background:radial-gradient(900px 480px at 0% 0%,rgba(61,126,166,.16),transparent 50%),var(--bg); color:var(--ink); line-height:1.7; }
+    a { color:#7ec8e3; text-decoration:none; } a:hover { text-decoration:underline; }
+    .app { display:grid; grid-template-columns:240px 1fr; min-height:100vh; }
+    nav { position:sticky; top:0; height:100vh; overflow:auto; padding:28px 16px; border-right:1px solid var(--line); background:rgba(7,7,13,.92); }
+    nav .brand { font-weight:700; color:#7ec8e3; } nav .sub { color:var(--dim); font-size:12px; margin:4px 0 16px; }
+    nav a { display:block; color:var(--muted); padding:6px 10px; border-radius:8px; font-size:13px; }
+    nav a:hover, nav a.active { background:rgba(126,200,227,.1); color:#7ec8e3; text-decoration:none; }
+    main { padding:40px 48px 80px; max-width:1100px; }
+    h1 { font-size:34px; margin:0 0 10px; } h2 { font-size:24px; margin:44px 0 12px; }
+    .lead { font-size:18px; color:var(--muted); }
+    .chip { border:1px solid var(--line); background:var(--bg-2); color:var(--muted); border-radius:999px; padding:4px 10px; font-size:12px; margin-right:6px; }
+    .mod { background:var(--bg-3); border:1px solid var(--line); border-radius:var(--radius); padding:16px; }
+    .grid { display:grid; gap:12px; } .cols-2 { grid-template-columns:1fr 1fr; } .cols-3 { grid-template-columns:1fr 1fr 1fr; }
+    table { width:100%; border-collapse:collapse; font-size:14px; } th,td { border-bottom:1px solid var(--line); text-align:left; padding:8px 10px; vertical-align:top; } th { color:#7ec8e3; }
+    code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.92em; }
+    .note,.warn { padding:10px 14px; border-radius:0 10px 10px 0; color:var(--muted); margin:14px 0; }
+    .note { border-left:3px solid #7ec8e3; background:rgba(126,200,227,.08); }
+    .warn { border-left:3px solid var(--danger); background:rgba(224,108,117,.08); }
+    .svg-wrap { overflow-x:auto; background:#0c0c14; border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin:16px 0 6px; }
+    .svg-wrap svg { display:block; width:100%; height:auto; } .svg-cap { color:var(--dim); font-size:13px; margin:0 0 22px; }
+    footer { color:var(--dim); font-size:13px; margin-top:48px; }
+    @media (max-width:960px) { .app{grid-template-columns:1fr;} nav{position:relative;height:auto;} main{padding:22px 16px;} .cols-2,.cols-3{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<div class="app">
+<nav>
+  <div class="brand">TUI + 网页聊天</div>
+  <div class="sub">第一层 · 屏幕</div>
+  <a href="#who">谁画谁干</a>
+  <a href="#slash">斜杠三路</a>
+  <a href="#dash">网页三条管子</a>
+</nav>
+<main>
+  <h1 id="who">同一套屏幕，两种打开方式</h1>
+  <p class="lead">终端里是 Ink 画的。网页聊天页把这套屏幕塞进浏览器，不要用 React 重画对话。</p>
+  <p><span class="chip">文字版 tui-walkthrough-zh.md</span></p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 200" role="img">
+      <rect x="20" y="36" width="220" height="80" rx="12" fill="#1d4e6b" stroke="#7ec8e3"/><text x="70" y="70" fill="#fff" font-size="14">你敲字</text><text x="58" y="96" fill="#c5e4f2" font-size="12">终端或浏览器</text>
+      <rect x="280" y="36" width="220" height="80" rx="12" fill="#1d4e6b" stroke="#7ec8e3"/><text x="330" y="70" fill="#fff" font-size="14">Node · Ink</text><text x="318" y="96" fill="#c5e4f2" font-size="12">只负责画屏</text>
+      <rect x="540" y="36" width="220" height="80" rx="12" fill="#1d4e6b" stroke="#7ec8e3"/><text x="568" y="70" fill="#fff" font-size="14">tui_gateway</text><text x="568" y="96" fill="#c5e4f2" font-size="12">Python · 建大脑</text>
+      <rect x="800" y="36" width="180" height="80" rx="12" fill="#3b2d12" stroke="#ffd700"/><text x="848" y="82" fill="#fff" font-size="14">AIAgent</text>
+      <path d="M240 76 H280 M500 76 H540 M760 76 H800" stroke="#7ec8e3" stroke-width="2"/>
+      <text x="20" y="160" fill="#b8b3a0" font-size="13">网页不是再包 hermes --tui，而是直接跑 node ui-tui/dist/entry.js。</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 1 · 斜杠工人还是第三个进程。父进程挂了，界面只说后端没了。</p>
+
+  <h2 id="slash">斜杠三路</h2>
+  <div class="grid cols-3">
+    <div class="mod"><h3>本地表</h3><p>/help /quit /clear /resume /skin。很多仍调 RPC，只是不经工人。</p></div>
+    <div class="mod"><h3>slash.exec</h3><p>其余先丢给经典 CLI 工人。</p></div>
+    <div class="mod"><h3>command.dispatch</h3><p>技能、快捷命令走这里，再当普通消息发出去。</p></div>
+  </div>
+
+  <h2 id="dash">网页三条管子</h2>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1000 180" role="img">
+      <rect x="20" y="30" width="300" height="90" rx="12" fill="#1d4e6b" stroke="#7ec8e3"/><text x="110" y="70" fill="#fff" font-size="15">/api/pty</text><text x="70" y="98" fill="#c5e4f2" font-size="13">真画面，字节进出</text>
+      <rect x="350" y="30" width="300" height="90" rx="12" fill="#1d4e6b" stroke="#7ec8e3"/><text x="440" y="70" fill="#fff" font-size="15">/api/ws</text><text x="400" y="98" fill="#c5e4f2" font-size="13">侧栏用的结构化事件</text>
+      <rect x="680" y="30" width="300" height="90" rx="12" fill="#1d4e6b" stroke="#7ec8e3"/><text x="760" y="70" fill="#fff" font-size="15">RESIZE</text><text x="710" y="98" fill="#c5e4f2" font-size="13">拦下来调 PTY，不写入</text>
+    </svg>
+  </div>
+  <p class="svg-cap">图 2 · 切档案必须另起网关。原生 Windows 没有这套 PTY，文档里的 pywinpty 代码没接。</p>
+  <div class="warn">不要在网页 React 里重写对话和输入框。侧栏可以是 React，坏了不能拖死终端。仪表盘里 /quit 不准杀掉这扇窗。</div>
+  <footer>
+    <a href="./base-walkthrough-zh.html">← 底座</a>
+    · <a href="./desktop-walkthrough-zh.html">桌面 →</a>
+    · <a href="./walkthrough-index-zh.html">索引</a>
+    · <a href="./architecture-walkthrough-zh.html">总览</a>
+    · <a href="./tui-walkthrough-zh.md">文字版</a>
+  </footer>
+</main>
+</div>
+<script>
+const links=[...document.querySelectorAll("nav a")];
+const secs=links.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const io=new IntersectionObserver(es=>{const v=es.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0]; if(!v)return; links.forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+v.target.id));},{rootMargin:"-20% 0px -70% 0px",threshold:[0,.25,.6]});
+secs.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
