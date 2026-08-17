@@ -3,6 +3,7 @@
 > **读者：** 想先摸清整仓结构的开发者与贡献者  
 > **对照官方文档：** [Architecture](../website/docs/developer-guide/architecture.md)  
 > **对照代码：** 以仓库当前 `main` 为准（Hermes `0.18.0`）  
+> **系列索引：** [`walkthrough-index-zh.html`](./walkthrough-index-zh.html) · [文字目录](./walkthrough-index-zh.md)  
 > **配套网页：** 同目录 [`architecture-walkthrough-zh.html`](./architecture-walkthrough-zh.html)（含 SVG 图）
 
 本文把 Hermes 拆成 **四层、十二块**。先看整图，再一块一块讲：这块干什么、关键文件在哪、和谁相连、哪里不能乱碰。
@@ -649,7 +650,7 @@ kanban
 
 ## 9. 新人阅读顺序
 
-1. 本文 + 官方 [Architecture](../website/docs/developer-guide/architecture.md)
+1. [系列索引](./walkthrough-index-zh.md) → 本文 + 官方 [Architecture](../website/docs/developer-guide/architecture.md)
 2. [网关走读](./gateway-walkthrough-zh.md)
 3. [大脑循环](./brain-walkthrough-zh.md)
 4. [工具系统](./tools-walkthrough-zh.md)

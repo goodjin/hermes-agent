@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hermes 中文走读索引</title>
+  <style>
+    :root {
+      --bg: #07070d;
+      --bg-2: #101018;
+      --bg-3: #181822;
+      --line: rgba(255, 215, 0, 0.18);
+      --gold: #ffd700;
+      --ink: #f4f1e4;
+      --muted: #b8b3a0;
+      --dim: #7d7868;
+      --face: #7ec8e3;
+      --brain: #ffd700;
+      --tool: #f0b27a;
+      --ext: #b6d7a8;
+      --base: #d5a6e0;
+      --danger: #e06c75;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(1100px 520px at 8% -8%, rgba(255, 215, 0, 0.09), transparent 50%),
+        radial-gradient(800px 420px at 100% 0%, rgba(61, 126, 166, 0.12), transparent 46%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    a { color: var(--gold); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 48px 28px 80px; }
+    .kicker { color: var(--dim); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+    h1 { font-size: 40px; margin: 8px 0 10px; }
+    .lead { font-size: 18px; color: var(--muted); max-width: 40em; }
+    .meta { margin: 18px 0 28px; }
+    .chip {
+      display: inline-block;
+      border: 1px solid var(--line);
+      background: var(--bg-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      margin: 0 6px 6px 0;
+    }
+    .svg-wrap {
+      overflow-x: auto;
+      background: #0c0c14;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin: 8px 0 8px;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; }
+    .svg-cap { color: var(--dim); font-size: 13px; margin: 0 0 36px; }
+    .svg-node { cursor: pointer; }
+    .svg-node:hover rect { filter: brightness(1.15); }
+    h2 { font-size: 22px; margin: 40px 0 14px; }
+    .layer { display: flex; align-items: center; gap: 10px; margin: 36px 0 14px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .card {
+      display: block;
+      background: var(--bg-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 18px 14px;
+      color: inherit;
+      text-decoration: none;
+      min-height: 132px;
+    }
+    .card:hover { border-color: rgba(255, 215, 0, 0.45); text-decoration: none; }
+    .card .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tag.face { background: rgba(126, 200, 227, 0.14); color: var(--face); }
+    .tag.brain { background: rgba(255, 215, 0, 0.12); color: var(--brain); }
+    .tag.tool { background: rgba(240, 178, 122, 0.14); color: var(--tool); }
+    .tag.ext { background: rgba(182, 215, 168, 0.14); color: var(--ext); }
+    .tag.base { background: rgba(213, 166, 224, 0.14); color: var(--base); }
+    .card h3 { margin: 0 0 6px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .card .links { margin-top: 10px; font-size: 13px; color: var(--dim); }
+    .card .links a { margin-right: 12px; }
+    .hero {
+      display: block;
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(61, 126, 166, 0.1));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 22px 16px;
+      color: inherit;
+      text-decoration: none;
+      margin-bottom: 14px;
+    }
+    .hero:hover { border-color: rgba(255, 215, 0, 0.5); text-decoration: none; }
+    .hero h3 { margin: 0 0 6px; font-size: 22px; }
+    .note {
+      border-left: 3px solid var(--gold);
+      background: rgba(255, 215, 0, 0.06);
+      padding: 10px 14px;
+      border-radius: 0 10px 10px 0;
+      color: var(--muted);
+      margin: 28px 0 0;
+    }
+    footer { color: var(--dim); font-size: 13px; margin-top: 48px; }
+    @media (max-width: 800px) {
+      .wrap { padding: 28px 16px 64px; }
+      h1 { font-size: 30px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="kicker">Hermes Agent · 中文走读系列</div>
+    <h1>从哪一篇读起</h1>
+    <p class="lead">同一套大脑，挂在终端、聊天软件、桌面、网页和编辑器上。下面按层排好了，点卡片进网页，也能打开文字版。</p>
+    <div class="meta">
+      <span class="chip">对照代码 main · 0.18.0</span>
+      <span class="chip">图均为内联 SVG</span>
+      <span class="chip">不改运行时代码</span>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 1000 280" role="img">
+        <title>四层走读地图</title>
+        <a class="svg-node" href="#faces">
+          <rect x="20" y="20" width="230" height="180" rx="16" fill="#1d4e6b" stroke="#7ec8e3"/>
+          <text x="88" y="62" fill="#c5e4f2" font-size="16" font-weight="700">第一层 · 入口</text>
+          <text x="48" y="100" fill="#fff" font-size="13">网关 · TUI · 桌面</text>
+          <text x="48" y="126" fill="#fff" font-size="13">编辑器 ACP</text>
+          <text x="48" y="164" fill="#7ec8e3" font-size="12">你从哪进来</text>
+        </a>
+        <a class="svg-node" href="#work">
+          <rect x="270" y="20" width="230" height="180" rx="16" fill="#3b2d12" stroke="#ffd700"/>
+          <text x="330" y="62" fill="#f3e2a8" font-size="16" font-weight="700">第二层 · 干活</text>
+          <text x="298" y="100" fill="#fff" font-size="13">大脑循环</text>
+          <text x="298" y="126" fill="#fff" font-size="13">工具 · 加平台</text>
+          <text x="298" y="164" fill="#ffd700" font-size="12">真正想和做</text>
+        </a>
+        <a class="svg-node" href="#ext">
+          <rect x="520" y="20" width="230" height="180" rx="16" fill="#2d4a24" stroke="#b6d7a8"/>
+          <text x="580" y="62" fill="#d9f2cf" font-size="16" font-weight="700">第三层 · 往外长</text>
+          <text x="548" y="100" fill="#fff" font-size="13">插件 · 技能</text>
+          <text x="548" y="126" fill="#fff" font-size="13">记忆 / 定时 / 看板</text>
+          <text x="548" y="164" fill="#b6d7a8" font-size="12">能不加核心就不加</text>
+        </a>
+        <a class="svg-node" href="#base">
+          <rect x="770" y="20" width="210" height="180" rx="16" fill="#3b2d5c" stroke="#d5a6e0"/>
+          <text x="818" y="62" fill="#eed8f7" font-size="16" font-weight="700">第四层 · 家底</text>
+          <text x="798" y="100" fill="#fff" font-size="13">配置 · 档案</text>
+          <text x="798" y="126" fill="#fff" font-size="13">会话 · 测试</text>
+          <text x="798" y="164" fill="#d5a6e0" font-size="12">从哪读、住哪、怎么验</text>
+        </a>
+        <text x="20" y="240" fill="#b8b3a0" font-size="13">先看总览，再按你要改的那一层点进去。官方英文有几处已经落后，各篇里标了。</text>
+      </svg>
+    </div>
+    <p class="svg-cap">图 · 四层地图，点色块跳到对应卡片。</p>
+
+    <a class="hero" href="./architecture-walkthrough-zh.html">
+      <span class="tag brain">总览</span>
+      <h3>整仓四层十二块</h3>
+      <p>先摸清整仓：六张脸怎么汇到同一套大脑，哪里不能乱碰。建议从这篇进。</p>
+      <div class="links">
+        <a href="./architecture-walkthrough-zh.html">打开网页</a>
+        <a href="./architecture-walkthrough-zh.md">文字版</a>
+      </div>
+    </a>
+
+    <div class="layer" id="faces"><span class="dot" style="background:#7ec8e3"></span><h2 style="margin:0">第一层 · 你从哪进来</h2></div>
+    <div class="grid">
+      <a class="card" href="./gateway-walkthrough-zh.html">
+        <span class="tag face">入口</span>
+        <h3>消息网关</h3>
+        <p>聊天软件来一条，怎么鉴权、两道闸、再交给大脑。新渠道走插件。</p>
+        <div class="links"><span>网页</span> · <a href="./gateway-walkthrough-zh.md">文字版</a></div>
+      </a>
+      <a class="card" href="./tui-walkthrough-zh.html">
+        <span class="tag face">入口</span>
+        <h3>TUI 与网页聊天</h3>
+        <p>屏幕是 TypeScript 画的。网页聊天是把这套屏幕塞进浏览器，不要用 React 重画。</p>
+        <div class="links"><span>网页</span> · <a href="./tui-walkthrough-zh.md">文字版</a></div>
+      </a>
+      <a class="card" href="./desktop-walkthrough-zh.html">
+        <span class="tag face">入口</span>
+        <h3>桌面 App</h3>
+        <p>自己画对话，不嵌终端。斜杠会藏噪声，但你装的技能必须能搜到。</p>
+        <div class="links"><span>网页</span> · <a href="./desktop-walkthrough-zh.md">文字版</a></div>
+      </a>
+      <a class="card" href="./acp-walkthrough-zh.html">
+        <span class="tag face">入口</span>
+        <h3>编辑器 ACP</h3>
+        <p>VS Code / Zed / JetBrains。也是 JSON-RPC，但和 TUI 那套连不上。标准输出只能给协议。</p>
+        <div class="links"><span>网页</span> · <a href="./acp-walkthrough-zh.md">文字版</a></div>
+      </a>
+    </div>
+
+    <div class="layer" id="work"><span class="dot" style="background:#ffd700"></span><h2 style="margin:0">第二层 · 真正干活</h2></div>
+    <div class="grid">
+      <a class="card" href="./brain-walkthrough-zh.html">
+        <span class="tag brain">干活</span>
+        <h3>大脑循环</h3>
+        <p>一门面、一循环。系统提示尽量一字不改。压缩默认不换会话 id。</p>
+        <div class="links"><span>网页</span> · <a href="./brain-walkthrough-zh.md">文字版</a></div>
+      </a>
+      <a class="card" href="./tools-walkthrough-zh.html">
+        <span class="tag tool">干活</span>
+        <h3>工具系统</h3>
+        <p>注册了不等于模型看得见。先放进工具集，再过开关和检查。</p>
+        <div class="links"><span>网页</span> · <a href="./tools-walkthrough-zh.md">文字版</a></div>
+      </a>
+      <a class="card" href="./add-platform-walkthrough-zh.html">
+        <span class="tag tool">动手</span>
+        <h3>怎么加新聊天平台</h3>
+        <p>走插件，抄 IRC / Telegram。别往核心目录里塞新文件。</p>
+        <div class="links"><span>网页</span> · <a href="./add-platform-walkthrough-zh.md">文字版</a></div>
+      </a>
+    </div>
+
+    <div class="layer" id="ext"><span class="dot" style="background:#b6d7a8"></span><h2 style="margin:0">第三层 · 往外长能力</h2></div>
+    <div class="grid">
+      <a class="card" href="./plugins-walkthrough-zh.html">
+        <span class="tag ext">扩展</span>
+        <h3>插件系统</h3>
+        <p>不改核心文件。普通插件要手动打开。记忆、模型厂商各走各的发现。</p>
+        <div class="links"><span>网页</span> · <a href="./plugins-walkthrough-zh.md">文字版</a></div>
+      </a>
+      <a class="card" href="./skills-walkthrough-zh.html">
+        <span class="tag ext">扩展</span>
+        <h3>技能 + 策展</h3>
+        <p>说明书，不是新工具。目录只挂一句；全文当用户消息塞进去，缓存还在。</p>
+        <div class="links"><span>网页</span> · <a href="./skills-walkthrough-zh.md">文字版</a></div>
+      </a>
+      <a class="card" href="./collab-walkthrough-zh.html">
+        <span class="tag ext">扩展</span>
+        <h3>记忆 / 定时 / 看板</h3>
+        <p>三种寿命。下次还记得我、过一会儿提醒我、好几个人一起领活，别混着用。</p>
+        <div class="links"><span>网页</span> · <a href="./collab-walkthrough-zh.md">文字版</a></div>
+      </a>
+    </div>
+
+    <div class="layer" id="base"><span class="dot" style="background:#d5a6e0"></span><h2 style="margin:0">第四层 · 家底</h2></div>
+    <div class="grid">
+      <a class="card" href="./base-walkthrough-zh.html">
+        <span class="tag base">底座</span>
+        <h3>配置 / 档案 / 会话 / 测试</h3>
+        <p>三条加载器别只改一条。档案是岛。测试只用 scripts/run_tests.sh。</p>
+        <div class="links"><span>网页</span> · <a href="./base-walkthrough-zh.md">文字版</a></div>
+      </a>
+    </div>
+
+    <p class="note">建议顺序：总览 → 网关 → 大脑 → 工具 → 加平台 → 插件 → 技能 → 协作 → 底座 → TUI → 桌面 → 编辑器。测试用 <code>scripts/run_tests.sh</code>，不要直接 pytest。</p>
+    <footer>
+      文字目录：<a href="./walkthrough-index-zh.md">walkthrough-index-zh.md</a>
+      · 正式用户文档
+      <a href="https://hermes-agent.nousresearch.com/docs/">hermes-agent.nousresearch.com/docs</a>
+    </footer>
+  </div>
+</body>
+</html>
